@@ -5,6 +5,201 @@
       "id":843017438,
       "resource_state":1
     },
+    "name":"Indoor run",
+    "distance":1180.0,
+    "moving_time":1165,
+    "elapsed_time":1165,
+    "total_elevation_gain":0.0,
+    "type":"Run",
+    "sport_type":"Run",
+    "workout_type":null,
+    "id":18832584223,
+    "start_date":"2026-06-08T05:22:44Z",
+    "start_date_local":"2026-06-08T08:22:44Z",
+    "timezone":"(GMT+03:00) Africa\/Addis_Ababa",
+    "utc_offset":10800.0,
+    "location_city":null,
+    "location_state":null,
+    "location_country":null,
+    "achievement_count":0,
+    "kudos_count":0,
+    "comment_count":0,
+    "athlete_count":1,
+    "photo_count":0,
+    "map":{
+      "id":"a18832584223",
+      "summary_polyline":"",
+      "resource_state":2
+    },
+    "trainer":true,
+    "commute":false,
+    "manual":false,
+    "private":false,
+    "visibility":"everyone",
+    "flagged":false,
+    "gear_id":null,
+    "start_latlng":[
+
+    ],
+    "end_latlng":[
+
+    ],
+    "average_speed":1.013,
+    "max_speed":0.0,
+    "average_cadence":53.9,
+    "has_heartrate":true,
+    "average_heartrate":128.8,
+    "max_heartrate":144.0,
+    "heartrate_opt_out":false,
+    "display_hide_heartrate_option":true,
+    "elev_high":0.0,
+    "elev_low":0.0,
+    "upload_id":19943674041,
+    "upload_id_str":"19943674041",
+    "external_id":"1780897454465.fit",
+    "from_accepted_tag":false,
+    "pr_count":0,
+    "total_photo_count":0,
+    "has_kudoed":false,
+    "suffer_score":5.0,
+    "device_name":null
+  },
+  {
+    "resource_state":2,
+    "athlete":{
+      "id":843017438,
+      "resource_state":1
+    },
+    "name":"Rower",
+    "distance":0.0,
+    "moving_time":2880,
+    "elapsed_time":2880,
+    "total_elevation_gain":0.0,
+    "type":"Rowing",
+    "sport_type":"Rowing",
+    "workout_type":null,
+    "id":18832461057,
+    "start_date":"2026-06-08T04:34:20Z",
+    "start_date_local":"2026-06-08T07:34:20Z",
+    "timezone":"(GMT+03:00) Africa\/Addis_Ababa",
+    "utc_offset":10800.0,
+    "location_city":null,
+    "location_state":null,
+    "location_country":null,
+    "achievement_count":0,
+    "kudos_count":0,
+    "comment_count":0,
+    "athlete_count":1,
+    "photo_count":0,
+    "map":{
+      "id":"a18832461057",
+      "summary_polyline":"",
+      "resource_state":2
+    },
+    "trainer":true,
+    "commute":false,
+    "manual":false,
+    "private":false,
+    "visibility":"everyone",
+    "flagged":false,
+    "gear_id":null,
+    "start_latlng":[
+
+    ],
+    "end_latlng":[
+
+    ],
+    "average_speed":0.0,
+    "max_speed":0.0,
+    "average_cadence":19.9,
+    "has_heartrate":true,
+    "average_heartrate":96.2,
+    "max_heartrate":137.0,
+    "heartrate_opt_out":false,
+    "display_hide_heartrate_option":true,
+    "elev_high":0.0,
+    "elev_low":0.0,
+    "upload_id":19943548875,
+    "upload_id_str":"19943548875",
+    "external_id":"1780896159301.fit",
+    "from_accepted_tag":false,
+    "pr_count":0,
+    "total_photo_count":0,
+    "has_kudoed":false,
+    "suffer_score":6.0,
+    "device_name":null
+  },
+  {
+    "resource_state":2,
+    "athlete":{
+      "id":843017438,
+      "resource_state":1
+    },
+    "name":"Indoor walk",
+    "distance":1450.0,
+    "moving_time":1355,
+    "elapsed_time":1355,
+    "total_elevation_gain":0.0,
+    "type":"Walk",
+    "sport_type":"Walk",
+    "workout_type":null,
+    "id":18832221409,
+    "start_date":"2026-06-08T04:09:14Z",
+    "start_date_local":"2026-06-08T07:09:14Z",
+    "timezone":"(GMT+03:00) Africa\/Addis_Ababa",
+    "utc_offset":10800.0,
+    "location_city":null,
+    "location_state":null,
+    "location_country":null,
+    "achievement_count":0,
+    "kudos_count":0,
+    "comment_count":0,
+    "athlete_count":1,
+    "photo_count":0,
+    "map":{
+      "id":"a18832221409",
+      "summary_polyline":"",
+      "resource_state":2
+    },
+    "trainer":true,
+    "commute":false,
+    "manual":false,
+    "private":false,
+    "visibility":"everyone",
+    "flagged":false,
+    "gear_id":null,
+    "start_latlng":[
+
+    ],
+    "end_latlng":[
+
+    ],
+    "average_speed":1.07,
+    "max_speed":0.0,
+    "average_cadence":52.3,
+    "has_heartrate":true,
+    "average_heartrate":114.0,
+    "max_heartrate":136.0,
+    "heartrate_opt_out":false,
+    "display_hide_heartrate_option":true,
+    "elev_high":0.0,
+    "elev_low":0.0,
+    "upload_id":19943300905,
+    "upload_id_str":"19943300905",
+    "external_id":"1780893236274.fit",
+    "from_accepted_tag":false,
+    "pr_count":0,
+    "total_photo_count":0,
+    "has_kudoed":false,
+    "suffer_score":4.0,
+    "device_name":null
+  },
+  {
+    "resource_state":2,
+    "athlete":{
+      "id":843017438,
+      "resource_state":1
+    },
     "name":"HIIT",
     "distance":0.0,
     "moving_time":245,
@@ -46,6 +241,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":142.9,
     "max_heartrate":163.0,
@@ -61,7 +257,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":3.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -111,6 +306,7 @@
     ],
     "average_speed":1.034,
     "max_speed":0.0,
+    "average_cadence":55.1,
     "has_heartrate":true,
     "average_heartrate":140.6,
     "max_heartrate":153.0,
@@ -126,7 +322,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":13.0,
-    "average_cadence":55.1,
     "device_name":null
   },
   {
@@ -176,6 +371,7 @@
     ],
     "average_speed":0.698,
     "max_speed":0.0,
+    "average_cadence":54.2,
     "has_heartrate":true,
     "average_heartrate":126.6,
     "max_heartrate":147.0,
@@ -191,7 +387,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":6.0,
-    "average_cadence":54.2,
     "device_name":null
   },
   {
@@ -241,6 +436,7 @@
     ],
     "average_speed":1.046,
     "max_speed":0.0,
+    "average_cadence":56.4,
     "has_heartrate":true,
     "average_heartrate":155.3,
     "max_heartrate":160.0,
@@ -256,7 +452,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":34.0,
-    "average_cadence":56.4,
     "device_name":null
   },
   {
@@ -306,6 +501,7 @@
     ],
     "average_speed":1.022,
     "max_speed":0.0,
+    "average_cadence":55.7,
     "has_heartrate":true,
     "average_heartrate":141.2,
     "max_heartrate":156.0,
@@ -321,7 +517,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":14.0,
-    "average_cadence":55.7,
     "device_name":null
   },
   {
@@ -371,6 +566,7 @@
     ],
     "average_speed":0.773,
     "max_speed":0.0,
+    "average_cadence":52.8,
     "has_heartrate":true,
     "average_heartrate":130.7,
     "max_heartrate":140.0,
@@ -386,7 +582,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":4.0,
-    "average_cadence":52.8,
     "device_name":null
   },
   {
@@ -436,6 +631,7 @@
     ],
     "average_speed":0.71,
     "max_speed":0.0,
+    "average_cadence":54.2,
     "has_heartrate":true,
     "average_heartrate":112.6,
     "max_heartrate":126.0,
@@ -451,7 +647,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":2.0,
-    "average_cadence":54.2,
     "device_name":null
   },
   {
@@ -503,6 +698,7 @@
     ],
     "average_speed":1.7,
     "max_speed":2.415,
+    "average_cadence":57.8,
     "has_heartrate":true,
     "average_heartrate":121.2,
     "max_heartrate":141.0,
@@ -518,7 +714,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":22.0,
-    "average_cadence":57.8,
     "device_name":null
   },
   {
@@ -570,6 +765,7 @@
     ],
     "average_speed":1.688,
     "max_speed":2.349,
+    "average_cadence":57.5,
     "has_heartrate":true,
     "average_heartrate":122.2,
     "max_heartrate":143.0,
@@ -585,7 +781,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":23.0,
-    "average_cadence":57.5,
     "device_name":null
   },
   {
@@ -635,6 +830,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":143.1,
     "max_heartrate":159.0,
@@ -650,7 +846,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":15.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -702,6 +897,7 @@
     ],
     "average_speed":1.716,
     "max_speed":2.488,
+    "average_cadence":58.7,
     "has_heartrate":true,
     "average_heartrate":119.0,
     "max_heartrate":138.0,
@@ -717,7 +913,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":25.0,
-    "average_cadence":58.7,
     "device_name":null
   },
   {
@@ -767,6 +962,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":129.4,
     "max_heartrate":144.0,
@@ -782,7 +978,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":1.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -834,6 +1029,7 @@
     ],
     "average_speed":1.619,
     "max_speed":2.605,
+    "average_cadence":57.2,
     "has_heartrate":true,
     "average_heartrate":112.2,
     "max_heartrate":133.0,
@@ -849,7 +1045,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":22.0,
-    "average_cadence":57.2,
     "device_name":null
   },
   {
@@ -899,6 +1094,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":129.3,
     "max_heartrate":163.0,
@@ -914,7 +1110,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":12.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -966,6 +1161,7 @@
     ],
     "average_speed":1.701,
     "max_speed":2.416,
+    "average_cadence":58.1,
     "has_heartrate":true,
     "average_heartrate":125.8,
     "max_heartrate":145.0,
@@ -981,7 +1177,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":26.0,
-    "average_cadence":58.1,
     "device_name":null
   },
   {
@@ -1031,6 +1226,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":132.9,
     "max_heartrate":151.0,
@@ -1046,7 +1242,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":10.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -1098,6 +1293,7 @@
     ],
     "average_speed":1.624,
     "max_speed":2.351,
+    "average_cadence":56.7,
     "has_heartrate":true,
     "average_heartrate":111.9,
     "max_heartrate":135.0,
@@ -1113,7 +1309,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":13.0,
-    "average_cadence":56.7,
     "device_name":null
   },
   {
@@ -1163,6 +1358,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":132.7,
     "max_heartrate":151.0,
@@ -1178,7 +1374,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":8.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -1230,6 +1425,7 @@
     ],
     "average_speed":1.655,
     "max_speed":2.381,
+    "average_cadence":57.2,
     "has_heartrate":true,
     "average_heartrate":113.4,
     "max_heartrate":137.0,
@@ -1245,7 +1441,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":22.0,
-    "average_cadence":57.2,
     "device_name":null
   },
   {
@@ -1297,6 +1492,7 @@
     ],
     "average_speed":1.611,
     "max_speed":2.845,
+    "average_cadence":56.2,
     "has_heartrate":true,
     "average_heartrate":118.4,
     "max_heartrate":140.0,
@@ -1312,7 +1508,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":24.0,
-    "average_cadence":56.2,
     "device_name":null
   },
   {
@@ -1362,6 +1557,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":142.0,
     "max_heartrate":165.0,
@@ -1377,7 +1573,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":12.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -1429,6 +1624,7 @@
     ],
     "average_speed":1.604,
     "max_speed":2.243,
+    "average_cadence":56.2,
     "has_heartrate":true,
     "average_heartrate":120.5,
     "max_heartrate":140.0,
@@ -1444,7 +1640,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":15.0,
-    "average_cadence":56.2,
     "device_name":null
   },
   {
@@ -1496,6 +1691,7 @@
     ],
     "average_speed":1.577,
     "max_speed":2.403,
+    "average_cadence":55.8,
     "has_heartrate":true,
     "average_heartrate":110.0,
     "max_heartrate":128.0,
@@ -1511,7 +1707,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":21.0,
-    "average_cadence":55.8,
     "device_name":null
   },
   {
@@ -1561,6 +1756,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":136.4,
     "max_heartrate":162.0,
@@ -1576,7 +1772,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":11.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -1628,6 +1823,7 @@
     ],
     "average_speed":1.548,
     "max_speed":2.106,
+    "average_cadence":54.9,
     "has_heartrate":true,
     "average_heartrate":108.6,
     "max_heartrate":136.0,
@@ -1643,7 +1839,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":13.0,
-    "average_cadence":54.9,
     "device_name":null
   },
   {
@@ -1695,6 +1890,7 @@
     ],
     "average_speed":1.628,
     "max_speed":4.857,
+    "average_cadence":56.6,
     "has_heartrate":true,
     "average_heartrate":121.5,
     "max_heartrate":136.0,
@@ -1710,7 +1906,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":28.0,
-    "average_cadence":56.6,
     "device_name":null
   },
   {
@@ -1762,6 +1957,7 @@
     ],
     "average_speed":1.572,
     "max_speed":2.463,
+    "average_cadence":55.5,
     "has_heartrate":true,
     "average_heartrate":118.3,
     "max_heartrate":141.0,
@@ -1777,7 +1973,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":28.0,
-    "average_cadence":55.5,
     "device_name":null
   },
   {
@@ -1829,6 +2024,7 @@
     ],
     "average_speed":1.235,
     "max_speed":5.216,
+    "average_cadence":48.9,
     "has_heartrate":true,
     "average_heartrate":93.4,
     "max_heartrate":123.0,
@@ -1844,7 +2040,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":9.0,
-    "average_cadence":48.9,
     "device_name":null
   },
   {
@@ -1896,6 +2091,7 @@
     ],
     "average_speed":1.618,
     "max_speed":2.215,
+    "average_cadence":56.5,
     "has_heartrate":true,
     "average_heartrate":113.9,
     "max_heartrate":140.0,
@@ -1911,7 +2107,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":22.0,
-    "average_cadence":56.5,
     "device_name":null
   },
   {
@@ -1961,6 +2156,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":90.1,
     "max_heartrate":139.0,
@@ -1976,7 +2172,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":1.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -2028,6 +2223,7 @@
     ],
     "average_speed":1.561,
     "max_speed":3.202,
+    "average_cadence":54.9,
     "has_heartrate":true,
     "average_heartrate":107.6,
     "max_heartrate":131.0,
@@ -2043,7 +2239,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":21.0,
-    "average_cadence":54.9,
     "device_name":null
   },
   {
@@ -2095,6 +2290,7 @@
     ],
     "average_speed":1.585,
     "max_speed":2.28,
+    "average_cadence":55.3,
     "has_heartrate":true,
     "average_heartrate":111.9,
     "max_heartrate":132.0,
@@ -2110,7 +2306,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":23.0,
-    "average_cadence":55.3,
     "device_name":null
   },
   {
@@ -2160,6 +2355,7 @@
     ],
     "average_speed":0.0,
     "max_speed":0.0,
+    "average_cadence":null,
     "has_heartrate":true,
     "average_heartrate":111.6,
     "max_heartrate":149.0,
@@ -2175,7 +2371,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":5.0,
-    "average_cadence":null,
     "device_name":null
   },
   {
@@ -2227,6 +2422,7 @@
     ],
     "average_speed":1.594,
     "max_speed":2.288,
+    "average_cadence":55.6,
     "has_heartrate":true,
     "average_heartrate":110.2,
     "max_heartrate":151.0,
@@ -2242,7 +2438,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":21.0,
-    "average_cadence":55.6,
     "device_name":null
   },
   {
@@ -2294,6 +2489,7 @@
     ],
     "average_speed":1.566,
     "max_speed":2.148,
+    "average_cadence":55.2,
     "has_heartrate":true,
     "average_heartrate":110.1,
     "max_heartrate":132.0,
@@ -2309,7 +2505,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":22.0,
-    "average_cadence":55.2,
     "device_name":null
   },
   {
@@ -2361,6 +2556,7 @@
     ],
     "average_speed":1.559,
     "max_speed":2.397,
+    "average_cadence":55.3,
     "has_heartrate":true,
     "average_heartrate":114.5,
     "max_heartrate":141.0,
@@ -2376,7 +2572,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":25.0,
-    "average_cadence":55.3,
     "device_name":null
   },
   {
@@ -2428,6 +2623,7 @@
     ],
     "average_speed":1.503,
     "max_speed":2.033,
+    "average_cadence":53.7,
     "has_heartrate":true,
     "average_heartrate":112.7,
     "max_heartrate":124.0,
@@ -2443,7 +2639,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":3.0,
-    "average_cadence":53.7,
     "device_name":null
   },
   {
@@ -2495,6 +2690,7 @@
     ],
     "average_speed":1.52,
     "max_speed":2.114,
+    "average_cadence":55.3,
     "has_heartrate":true,
     "average_heartrate":109.3,
     "max_heartrate":138.0,
@@ -2510,7 +2706,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":17.0,
-    "average_cadence":55.3,
     "device_name":null
   },
   {
@@ -2562,6 +2757,7 @@
     ],
     "average_speed":1.544,
     "max_speed":2.237,
+    "average_cadence":54.7,
     "has_heartrate":true,
     "average_heartrate":110.1,
     "max_heartrate":130.0,
@@ -2577,7 +2773,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":22.0,
-    "average_cadence":54.7,
     "device_name":null
   },
   {
@@ -2629,6 +2824,7 @@
     ],
     "average_speed":1.562,
     "max_speed":2.125,
+    "average_cadence":54.9,
     "has_heartrate":true,
     "average_heartrate":112.9,
     "max_heartrate":140.0,
@@ -2644,7 +2840,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":23.0,
-    "average_cadence":54.9,
     "device_name":null
   },
   {
@@ -2696,6 +2891,7 @@
     ],
     "average_speed":1.562,
     "max_speed":2.105,
+    "average_cadence":55.1,
     "has_heartrate":true,
     "average_heartrate":113.3,
     "max_heartrate":142.0,
@@ -2711,7 +2907,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":22.0,
-    "average_cadence":55.1,
     "device_name":null
   },
   {
@@ -2763,6 +2958,7 @@
     ],
     "average_speed":1.537,
     "max_speed":2.042,
+    "average_cadence":55.0,
     "has_heartrate":true,
     "average_heartrate":109.8,
     "max_heartrate":130.0,
@@ -2778,7 +2974,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":20.0,
-    "average_cadence":55.0,
     "device_name":null
   },
   {
@@ -2830,6 +3025,7 @@
     ],
     "average_speed":1.517,
     "max_speed":2.044,
+    "average_cadence":54.7,
     "has_heartrate":true,
     "average_heartrate":110.7,
     "max_heartrate":135.0,
@@ -2845,7 +3041,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":18.0,
-    "average_cadence":54.7,
     "device_name":null
   },
   {
@@ -2897,6 +3092,7 @@
     ],
     "average_speed":1.528,
     "max_speed":2.353,
+    "average_cadence":54.8,
     "has_heartrate":true,
     "average_heartrate":111.8,
     "max_heartrate":145.0,
@@ -2912,7 +3108,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":18.0,
-    "average_cadence":54.8,
     "device_name":null
   },
   {
@@ -2964,6 +3159,7 @@
     ],
     "average_speed":1.527,
     "max_speed":2.099,
+    "average_cadence":54.4,
     "has_heartrate":true,
     "average_heartrate":110.6,
     "max_heartrate":142.0,
@@ -2979,7 +3175,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":17.0,
-    "average_cadence":54.4,
     "device_name":null
   },
   {
@@ -3031,6 +3226,7 @@
     ],
     "average_speed":1.492,
     "max_speed":2.192,
+    "average_cadence":54.3,
     "has_heartrate":true,
     "average_heartrate":112.3,
     "max_heartrate":153.0,
@@ -3046,7 +3242,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":17.0,
-    "average_cadence":54.3,
     "device_name":null
   },
   {
@@ -3098,6 +3293,7 @@
     ],
     "average_speed":1.518,
     "max_speed":4.49,
+    "average_cadence":54.1,
     "has_heartrate":true,
     "average_heartrate":109.1,
     "max_heartrate":153.0,
@@ -3113,7 +3309,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":15.0,
-    "average_cadence":54.1,
     "device_name":null
   },
   {
@@ -3165,6 +3360,7 @@
     ],
     "average_speed":1.564,
     "max_speed":2.749,
+    "average_cadence":54.8,
     "has_heartrate":true,
     "average_heartrate":117.6,
     "max_heartrate":162.0,
@@ -3180,7 +3376,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":18.0,
-    "average_cadence":54.8,
     "device_name":null
   },
   {
@@ -3232,6 +3427,7 @@
     ],
     "average_speed":2.955,
     "max_speed":10.14,
+    "average_cadence":48.9,
     "has_heartrate":true,
     "average_heartrate":94.7,
     "max_heartrate":102.0,
@@ -3247,7 +3443,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":0.0,
-    "average_cadence":48.9,
     "device_name":null
   },
   {
@@ -3299,6 +3494,7 @@
     ],
     "average_speed":1.568,
     "max_speed":3.625,
+    "average_cadence":54.6,
     "has_heartrate":true,
     "average_heartrate":116.4,
     "max_heartrate":137.0,
@@ -3314,7 +3510,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":14.0,
-    "average_cadence":54.6,
     "device_name":null
   },
   {
@@ -3366,6 +3561,7 @@
     ],
     "average_speed":1.563,
     "max_speed":2.135,
+    "average_cadence":54.9,
     "has_heartrate":true,
     "average_heartrate":118.4,
     "max_heartrate":137.0,
@@ -3381,7 +3577,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":10.0,
-    "average_cadence":54.9,
     "device_name":null
   },
   {
@@ -3433,6 +3628,7 @@
     ],
     "average_speed":1.318,
     "max_speed":1.558,
+    "average_cadence":52.3,
     "has_heartrate":true,
     "average_heartrate":111.9,
     "max_heartrate":117.0,
@@ -3448,7 +3644,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":0.0,
-    "average_cadence":52.3,
     "device_name":null
   },
   {
@@ -3500,6 +3695,7 @@
     ],
     "average_speed":1.583,
     "max_speed":2.127,
+    "average_cadence":54.7,
     "has_heartrate":true,
     "average_heartrate":117.5,
     "max_heartrate":141.0,
@@ -3515,7 +3711,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":8.0,
-    "average_cadence":54.7,
     "device_name":null
   },
   {
@@ -3567,6 +3762,7 @@
     ],
     "average_speed":1.557,
     "max_speed":2.42,
+    "average_cadence":null,
     "has_heartrate":false,
     "average_heartrate":null,
     "max_heartrate":null,
@@ -3582,7 +3778,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":null,
-    "average_cadence":null,
     "device_name":"Strava App"
   },
   {
@@ -3634,6 +3829,7 @@
     ],
     "average_speed":1.517,
     "max_speed":2.126,
+    "average_cadence":54.3,
     "has_heartrate":false,
     "average_heartrate":null,
     "max_heartrate":null,
@@ -3649,7 +3845,6 @@
     "total_photo_count":0,
     "has_kudoed":false,
     "suffer_score":null,
-    "average_cadence":54.3,
     "device_name":null
   }
 ]
