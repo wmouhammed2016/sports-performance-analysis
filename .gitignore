@@ -1,5 +1,5 @@
 # Ignore all .env files
-# .env
+.env
 
 # Ignore all virtual environment directories
 .venv/
@@ -14,3 +14,9 @@ __pycache__/
 #Ignore folders
 # HUAWEI_HEALTHKIT_20260530033030/
 # HUAWEI_HEALTH_20260530033030/
+
+# Ignore test files
+Strava_Activities_N.json
+api_call_data_fetch.ipynb
+new_tokens_file.json
+test.txt
