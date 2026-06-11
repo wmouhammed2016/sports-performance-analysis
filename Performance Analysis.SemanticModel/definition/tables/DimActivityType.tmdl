@@ -55,6 +55,7 @@ table DimActivityType
 
 	partition DimActivityType = m
 		mode: import
+		queryGroup: 'Dimension Queries'
 		source = ```
 				let
 				  // ── 1. Pull the three stable classifiers from the fact table ───────────────

@@ -73,6 +73,7 @@ table DimAthlete
 
 	partition DimAthlete = m
 		mode: import
+		queryGroup: 'Dimension Queries'
 		source = ```
 				let
 				  // ── 1. Pull distinct athlete IDs from the fact table ───────────────────────

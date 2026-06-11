@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 0,
+        "x": 72.52688142819126,
         "y": 0
       },
       "nodes": [
@@ -16,7 +16,7 @@
           "nodeIndex": "DimDate",
           "nodeLineageTag": "e9fa20d3-0e3f-4943-9fea-d15ff97c978f",
           "size": {
-            "height": 240,
+            "height": 521.04166553424113,
             "width": 234
           },
           "zIndex": 1
@@ -42,7 +42,7 @@
           "nodeIndex": "DimAthlete",
           "nodeLineageTag": "ff022fb9-fc30-4b4b-86fc-441c693e1997",
           "size": {
-            "height": 252,
+            "height": 301.86223098188151,
             "width": 234
           },
           "zIndex": 5
@@ -55,7 +55,7 @@
           "nodeIndex": "DimGeography",
           "nodeLineageTag": "c69e7604-770b-4813-a5ff-44d5319d9eb0",
           "size": {
-            "height": 247.5,
+            "height": 392.55376285638255,
             "width": 234
           },
           "zIndex": 2
@@ -68,17 +68,18 @@
           "nodeIndex": "DimHRZone",
           "nodeLineageTag": "4792030e-c598-4238-b49d-28fedaf71787",
           "size": {
-            "height": 251,
+            "height": 328.05981151745323,
             "width": 234
           },
           "zIndex": 3
         },
         {
           "location": {
-            "x": 484.31156161527269,
-            "y": 300.86673789572137
+            "x": 717.00197286405307,
+            "y": 447.43147744852456
           },
           "nodeIndex": "FactActivities",
+          "nodeLineageTag": "c7d53dca-df58-42b0-91df-f7632ad4ea86",
           "size": {
             "height": 300,
             "width": 234
@@ -100,10 +101,11 @@
         },
         {
           "location": {
-            "x": 1661.7352090993968,
-            "y": 150.43336894786069
+            "x": 1634.5376285638251,
+            "y": 0
           },
           "nodeIndex": "StravaActivities",
+          "nodeLineageTag": "513af1b3-34da-4978-9eee-6471ad61e175",
           "size": {
             "height": 300,
             "width": 234

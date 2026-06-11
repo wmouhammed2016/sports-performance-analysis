@@ -86,6 +86,7 @@ table DimHRZone
 
 	partition DimHRZone = m
 		mode: import
+		queryGroup: 'Dimension Queries'
 		source = ```
 				let
 				  // ── 1. Define the zone registry as a hardcoded table ──────────────────────

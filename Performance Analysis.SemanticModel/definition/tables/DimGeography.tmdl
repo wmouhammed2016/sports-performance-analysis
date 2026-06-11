@@ -115,8 +115,18 @@ table DimGeography
 
 		annotation SummarizationSetBy = Automatic
 
+	column governorate
+		dataType: string
+		lineageTag: f0c23d6e-25c7-4dad-aa56-39e32df5d8d2
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: governorate
+
+		annotation SummarizationSetBy = Automatic
+
 	partition DimGeography = m
 		mode: import
+		queryGroup: 'Dimension Queries'
 		source = ```
 				let
 				  // ── 1. Pull geographic columns from the fact table ─────────────────────────
@@ -137,10 +147,7 @@ table DimGeography
 				      {"utc_offset", Int64.Type}
 				    }
 				  ), 
-				  // ── 3. Round coordinates to 3 decimal places (~111 m precision) ───────────
-				  //    This clusters nearby GPS points into a single geography row,
-				  //    preventing a near-unique row per activity while preserving
-				  //    enough precision to distinguish different neighbourhoods.
+				  // ── 3. Round to 3 decimal places (~111 m precision) for dedup ─────────────
 				  Rounded = Table.TransformColumns(
 				    Typed, 
 				    {
@@ -150,38 +157,76 @@ table DimGeography
 				      {"end_lng", each if _ = null then null else Number.Round(_, 3), type number}
 				    }
 				  ), 
-				  // ── 4. Deduplicate on the rounded footprint + timezone ────────────────────
+				  // ── 4. Deduplicate ─────────────────────────────────────────────────────────
 				  Distinct = Table.Distinct(Rounded), 
 				  // ── 5. Surrogate key ───────────────────────────────────────────────────────
 				  WithKey = Table.AddIndexColumn(Distinct, "geography_key", 1, 1, Int64.Type), 
-				  // ── 6. Derive area label from timezone + null check ───────────────────────
-				  //    Null coordinates = indoor session with no GPS fix.
-				  //    The two Cairo clusters are separated by their rounded start_lat
-				  //    (30.374–30.377 = Maadi area, 31.309 = Heliopolis area).
+				  // ── 6. Classify location using BOTH lat AND lng bands ─────────────────────
+				  //
+				  //    Verified coordinates (Wikipedia + geospatial sources):
+				  //
+				  //    Sadat City, Monufia      lat 30.37–30.39   lng 30.50–30.53
+				  //    Mutubis, Kafr El Sheikh  lat 31.28–31.31   lng 30.51–30.54
+				  //
+				  //    Longitude is the decisive separator between the two clusters:
+				  //    both sit near lng ~30.51–30.53, but their latitudes are
+				  //    ~1 degree apart (~111 km), making lat the secondary discriminator.
+				  //
+				  //    Any future new location will fall into "Unknown – review coordinates"
+				  //    rather than being silently mislabelled.
 				  WithAreaLabel = Table.AddColumn(
 				    WithKey, 
 				    "area_label", 
 				    each 
 				      if [start_lat] = null then
 				        "Indoor – No GPS"
-				      else if Number.Round([start_lat], 1) = 30.4 then
-				        "Cairo – Maadi"
-				      else if Number.Round([start_lat], 1) = 31.3 then
-				        "Cairo – Heliopolis"
+				      else if Number.Round([start_lat], 2)
+				        >= 30.37
+				        and Number.Round([start_lat], 2) <= 30.39
+				        and Number.Round([start_lng], 2) >= 30.50
+				        and Number.Round([start_lng], 2) <= 30.53
+				      then
+				        "Sadat City"
+				      else if Number.Round([start_lat], 2)
+				        >= 31.28
+				        and Number.Round([start_lat], 2) <= 31.32
+				        and Number.Round([start_lng], 2) >= 30.51
+				        and Number.Round([start_lng], 2) <= 30.54
+				      then
+				        "Mutubis"
 				      else
-				        "Cairo – Other", 
+				        "Unknown – review coordinates", 
 				    type text
 				  ), 
-				  // ── 7. Derive city and country from timezone ───────────────────────────────
-				  WithCity = Table.AddColumn(
+				  // ── 7. Governorate — derived from area_label, not hardcoded ───────────────
+				  WithGovernorat = Table.AddColumn(
 				    WithAreaLabel, 
-				    "city", 
-				    each if [start_lat] = null then null else "Cairo", 
+				    "governorate", 
+				    each 
+				      if [area_label] = "Sadat City" then
+				        "Monufia"
+				      else if [area_label] = "Mutubis" then
+				        "Kafr El Sheikh"
+				      else
+				        null, 
 				    type text
 				  ), 
+				  // ── 8. City — same derivation pattern ─────────────────────────────────────
+				  WithCity = Table.AddColumn(
+				    WithGovernorat, 
+				    "city", 
+				    each 
+				      if [area_label] = "Sadat City" then
+				        "Sadat City"
+				      else if [area_label] = "Mutubis" then
+				        "Mutubis"
+				      else
+				        null, 
+				    type text
+				  ), 
+				  // ── 9. Country ─────────────────────────────────────────────────────────────
 				  WithCountry = Table.AddColumn(WithCity, "country", each "Egypt", type text), 
-				  // ── 8. Extract clean IANA timezone identifier ──────────────────────────────
-				  //    Source format: "(GMT+02:00) Africa/Cairo" → extract the IANA part
+				  // ── 10. IANA timezone extracted from Strava format "(GMT+02:00) Africa/Cairo"
 				  WithIANA = Table.AddColumn(
 				    WithCountry, 
 				    "timezone_iana", 
@@ -192,20 +237,21 @@ table DimGeography
 				        if raw = null then null else Text.Trim(Text.AfterDelimiter(raw, ") ")), 
 				    type text
 				  ), 
-				  // ── 9. UTC offset label ────────────────────────────────────────────────────
+				  // ── 11. UTC offset label ───────────────────────────────────────────────────
 				  WithOffsetLabel = Table.AddColumn(
 				    WithIANA, 
 				    "utc_offset_label", 
 				    each "UTC+" & Text.From([utc_offset]), 
 				    type text
 				  ), 
-				  // ── 10. Final column order ─────────────────────────────────────────────────
+				  // ── 12. Final column order ─────────────────────────────────────────────────
 				  Reordered = Table.ReorderColumns(
 				    WithOffsetLabel, 
 				    {
 				      "geography_key", 
 				      "area_label", 
 				      "city", 
+				      "governorate", 
 				      "country", 
 				      "start_lat", 
 				      "start_lng", 

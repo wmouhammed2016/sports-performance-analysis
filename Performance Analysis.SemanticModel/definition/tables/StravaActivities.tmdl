@@ -615,10 +615,16 @@ table StravaActivities
 
 	partition StravaActivities = m
 		mode: import
+		queryGroup: 'Staging Queries'
 		source = ```
 				let
-				  Source = Csv.Document(File.Contents("C:\Users\waleedmouhammed\OneDrive\Documents\Strava_Analytics\sports-performance-analysis\output\strava_activities.csv"),[Delimiter=",", Columns=68, Encoding=65001, QuoteStyle=QuoteStyle.None]), 
-				  PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]), 
+				
+				  // Use a single source of truth parameter to save the path of the main data source.
+				  Source = Csv.Document(File.Contents(DataSource),[Delimiter=",", Columns=68, Encoding=65001, QuoteStyle=QuoteStyle.None]), 
+				
+				  PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				
+				  // Explicit data type transformation is mandatory to prevent the engine from amending the data types per each refresh cycle. 
 				  ChangedType = Table.TransformColumnTypes(
 				    PromotedHeaders, 
 				    {

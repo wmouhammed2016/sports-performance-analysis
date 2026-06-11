@@ -169,6 +169,7 @@ table DimDate
 
 	partition DimDate = m
 		mode: import
+		queryGroup: 'Dimension Queries'
 		source = ```
 				let
 				  // ── 1. Pull anchor dates directly from the fact table ──────────────────────

@@ -208,10 +208,13 @@ table FactActivities
 
 	partition FactActivities = m
 		mode: import
+		queryGroup: 'Fact Queries'
 		source = ```
 				let
 				  // ═══════════════════════════════════════════════════════════════════════════
-				  // FACT_ACTIVITIES  v2 — fixed FK lookup scoping for activity_type and hr_zone
+				  // FACT_ACTIVITIES  v3 — Table.Buffer on all dims before FK resolution
+				  // Buffers force each dimension to be evaluated once into memory,
+				  // eliminating repeated re-reads on every fact row scan (O(n²) → O(n)).
 				  // ═══════════════════════════════════════════════════════════════════════════
 				  Source = StravaActivities, 
 				  // ── STEP 1: Select columns ─────────────────────────────────────────────────
@@ -280,17 +283,27 @@ table FactActivities
 				      {"distance_bucket", type text}
 				    }
 				  ), 
-				  // ── STEP 3: FK → date_key ──────────────────────────────────────────────────
+				  // ── STEP 3: Buffer all dimension tables once into memory ───────────────────
+				  //    Each Table.Buffer call forces full evaluation of the dimension query
+				  //    exactly once and pins the result in memory for the entire duration
+				  //    of the fact table evaluation.
+				  //    Without this, Power Query re-evaluates each dimension on every single
+				  //    fact row — turning an O(n) pass into an O(n × d) scan where d is
+				  //    the dimension row count.
+				  BufferedActivity = Table.Buffer(DimActivityType), 
+				  BufferedGeography = Table.Buffer(DimGeography), 
+				  BufferedHRZone = Table.Buffer(DimHRZone), 
+				  BufferedAthlete = Table.Buffer(DimAthlete), 
+				  // ── STEP 4: FK → date_key ──────────────────────────────────────────────────
 				  WithDateKey = Table.AddColumn(
 				    Typed, 
 				    "date_key", 
 				    each Date.Year([date]) * 10000 + Date.Month([date]) * 100 + Date.Day([date]), 
 				    Int64.Type
 				  ), 
-				  // ── STEP 4: FK → activity_type_key ────────────────────────────────────────
-				  //    Capture row values into let-variables BEFORE entering Table.SelectRows
-				  //    so the lambda _ refers only to DimActivityType rows, not fact rows.
-				  DimActivity = DimActivityType, 
+				  // ── STEP 5: FK → activity_type_key ────────────────────────────────────────
+				  //    Fact-row values captured into let-variables before entering
+				  //    Table.SelectRows so the lambda [_] refers only to BufferedActivity rows.
 				  WithActivityKey = Table.AddColumn(
 				    WithDateKey, 
 				    "activity_type_key", 
@@ -300,15 +313,14 @@ table FactActivities
 				        fIsOutdoor = [is_outdoor], 
 				        fHasRoute = [has_route], 
 				        row = Table.SelectRows(
-				          DimActivity, 
+				          BufferedActivity, 
 				          each [name] = fName and [is_outdoor] = fIsOutdoor and [has_route] = fHasRoute
 				        )
 				      in
 				        if Table.IsEmpty(row) then null else row{0}[activity_type_key], 
 				    Int64.Type
 				  ), 
-				  // ── STEP 5: FK → geography_key ────────────────────────────────────────────
-				  DimGeo = DimGeography, 
+				  // ── STEP 6: FK → geography_key ────────────────────────────────────────────
 				  WithGeoKey = Table.AddColumn(
 				    WithActivityKey, 
 				    "geography_key", 
@@ -320,7 +332,7 @@ table FactActivities
 				        rEndLng = if [end_lng] = null then null else Number.Round([end_lng], 3), 
 				        rOffset = [utc_offset], 
 				        row = Table.SelectRows(
-				          DimGeo, 
+				          BufferedGeography, 
 				          each [start_lat]
 				            = rStartLat
 				            and [start_lng] = rStartLng
@@ -332,9 +344,8 @@ table FactActivities
 				        if Table.IsEmpty(row) then null else row{0}[geography_key], 
 				    Int64.Type
 				  ), 
-				  // ── STEP 6: FK → hr_zone_key ──────────────────────────────────────────────
-				  //    Null hr_zone → key 0 (No Data row). Non-null captured into let-variable.
-				  DimHR = DimHRZone, 
+				  // ── STEP 7: FK → hr_zone_key ──────────────────────────────────────────────
+				  //    Null hr_zone → key 0 (No Data sentinel row).
 				  WithHRKey = Table.AddColumn(
 				    WithGeoKey, 
 				    "hr_zone_key", 
@@ -344,25 +355,24 @@ table FactActivities
 				      else
 				        let
 				          fZone = [hr_zone], 
-				          row   = Table.SelectRows(DimHR, each [hr_zone] = fZone)
+				          row   = Table.SelectRows(BufferedHRZone, each [hr_zone] = fZone)
 				        in
 				          if Table.IsEmpty(row) then null else row{0}[hr_zone_key], 
 				    Int64.Type
 				  ), 
-				  // ── STEP 7: FK → athlete_key ──────────────────────────────────────────────
-				  DimAth = DimAthlete, 
+				  // ── STEP 8: FK → athlete_key ──────────────────────────────────────────────
 				  WithAthleteKey = Table.AddColumn(
 				    WithHRKey, 
 				    "athlete_key", 
 				    each 
 				      let
 				        fAthleteId = [athlete_id], 
-				        row        = Table.SelectRows(DimAth, each [athlete_id] = fAthleteId)
+				        row        = Table.SelectRows(BufferedAthlete, each [athlete_id] = fAthleteId)
 				      in
 				        if Table.IsEmpty(row) then null else row{0}[athlete_key], 
 				    Int64.Type
 				  ), 
-				  // ── STEP 8: Drop raw join columns ─────────────────────────────────────────
+				  // ── STEP 9: Drop raw join columns ─────────────────────────────────────────
 				  Cleaned = Table.RemoveColumns(
 				    WithAthleteKey, 
 				    {
@@ -380,7 +390,7 @@ table FactActivities
 				      "date"
 				    }
 				  ), 
-				  // ── STEP 9: Final column order ─────────────────────────────────────────────
+				  // ── STEP 10: Final column order ────────────────────────────────────────────
 				  Reordered = Table.ReorderColumns(
 				    Cleaned, 
 				    {

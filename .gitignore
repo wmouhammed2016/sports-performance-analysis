@@ -21,3 +21,6 @@ api_call_data_fetch.ipynb
 new_tokens_file.json
 test.txt
 activities_preprocessing.ipynb
+
+# Ignore .MD files for now
+*.md

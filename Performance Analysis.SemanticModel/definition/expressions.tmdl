@@ -1,0 +1,9 @@
+/// This is the local directory of the data source. It is a CSV file located on the local device
+expression DataSource = "C:\Users\waleedmouhammed\OneDrive\Documents\Strava_Analytics\sports-performance-analysis\output\strava_activities.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9ae18f79-524a-4fa4-a3da-ad2320d72687
+	queryGroup: Parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

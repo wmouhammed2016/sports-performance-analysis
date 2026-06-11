@@ -7,9 +7,34 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
+/// List of parameters built for dynamic referencing.
+queryGroup Parameters
+
+	annotation PBI_QueryGroupOrder = 0
+
+/// Measures table.
+queryGroup Measures
+
+	annotation PBI_QueryGroupOrder = 1
+
+/// This group of queries are dedicated for staging the data source.
+queryGroup 'Staging Queries'
+
+	annotation PBI_QueryGroupOrder = 2
+
+/// This group of queries are dedicated for the fact queries.
+queryGroup 'Fact Queries'
+
+	annotation PBI_QueryGroupOrder = 3
+
+/// List of dimension queries.
+queryGroup 'Dimension Queries'
+
+	annotation PBI_QueryGroupOrder = 4
+
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["StravaActivities","DimDate","DimAthlete","DimActivityType","DimGeography","DimHRZone","FactActivities","_Measures"]
+annotation PBI_QueryOrder = ["StravaActivities","DimDate","DimAthlete","DimActivityType","DimGeography","DimHRZone","FactActivities","_Measures","DataSource"]
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
