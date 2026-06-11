@@ -169,93 +169,131 @@ table DimDate
 
 	partition DimDate = m
 		mode: import
-		source =
+		source = ```
 				let
-				    // ── 1. Pull anchor dates directly from the fact table ──────────────────────
-				    FactTable     = #"Strava Activities",
-				    RawMin        = List.Min(FactTable[date]),
-				    RawMax        = List.Max(FactTable[date]),
-				
-				    // ── 2. 10% buffer on both ends (in whole days, rounded up) ────────────────
-				    SpanDays      = Duration.Days(RawMax - RawMin),
-				    BufferDays    = Number.RoundUp(SpanDays * 0.10),
-				
-				    // ── 3. Snap to full-month boundaries ──────────────────────────────────────
-				    //    Start → 1st day of the month containing (RawMin − buffer)
-				    //    End   → last day of the month containing (RawMax + buffer)
-				    StartDate     = Date.StartOfMonth(Date.AddDays(RawMin, -BufferDays)),
-				    EndDate       = Date.EndOfMonth(Date.AddDays(RawMax, BufferDays)),
-				
-				    // ── 4. Generate the full contiguous date list ──────────────────────────────
-				    TotalDays     = Duration.Days(EndDate - StartDate) + 1,
-				    DateList      = List.Dates(StartDate, TotalDays, #duration(1, 0, 0, 0)),
-				    DateTable     = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
-				    TypedDate     = Table.TransformColumnTypes(DateTable, {{"Date", type date}}),
-				
-				    // ── 5. Surrogate key: integer YYYYMMDD ─────────────────────────────────────
-				    WithKey       = Table.AddColumn(TypedDate, "DateKey",
-				                        each Date.Year([Date]) * 10000
-				                           + Date.Month([Date]) * 100
-				                           + Date.Day([Date]),
-				                        Int64.Type),
-				
-				    // ── 6. Year & Quarter ──────────────────────────────────────────────────────
-				    WithYear      = Table.AddColumn(WithKey, "Year",
-				                        each Date.Year([Date]), Int64.Type),
-				    WithQtrNum    = Table.AddColumn(WithYear, "QuarterNumber",
-				                        each Date.QuarterOfYear([Date]), Int64.Type),
-				    WithQtr       = Table.AddColumn(WithQtrNum, "Quarter",
-				                        each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
-				
-				    // ── 7. Month ───────────────────────────────────────────────────────────────
-				    WithMonthNum  = Table.AddColumn(WithQtr, "MonthNumber",
-				                        each Date.Month([Date]), Int64.Type),
-				    WithMonthName = Table.AddColumn(WithMonthNum, "MonthName",
-				                        each Date.MonthName([Date]), type text),
-				    WithMonthShort = Table.AddColumn(WithMonthName, "MonthShort",
-				                        each Text.Start(Date.MonthName([Date]), 3), type text),
-				    WithYearMonth = Table.AddColumn(WithMonthShort, "YearMonth",
-				                        each Text.From(Date.Year([Date])) & "-"
-				                           & Text.PadStart(Text.From(Date.Month([Date])), 2, "0"),
-				                        type text),
-				
-				    // ── 8. Week ────────────────────────────────────────────────────────────────
-				    WithWeekNum   = Table.AddColumn(WithYearMonth, "WeekOfYear",
-				                        each Date.WeekOfYear([Date]), Int64.Type),
-				    WithYearWeek  = Table.AddColumn(WithWeekNum, "YearWeek",
-				                        each Text.From(Date.Year([Date])) & "-W"
-				                           & Text.PadStart(Text.From(Date.WeekOfYear([Date])), 2, "0"),
-				                        type text),
-				
-				    // ── 9. Day ─────────────────────────────────────────────────────────────────
-				    WithDayOfMonth = Table.AddColumn(WithYearWeek, "DayOfMonth",
-				                        each Date.Day([Date]), Int64.Type),
-				    // DayOfWeekNumber follows ISO 8601: Monday = 1 … Sunday = 7
-				    WithDOWNum    = Table.AddColumn(WithDayOfMonth, "DayOfWeekNumber",
-				                        each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
-				    WithDayName   = Table.AddColumn(WithDOWNum, "DayName",
-				                        each Date.DayOfWeekName([Date]), type text),
-				    WithDayShort  = Table.AddColumn(WithDayName, "DayShort",
-				                        each Text.Start(Date.DayOfWeekName([Date]), 3), type text),
-				    WithIsWeekend = Table.AddColumn(WithDayShort, "IsWeekend",
-				                        each Date.DayOfWeek([Date], Day.Monday) >= 5, type logical),
-				
-				    // ── 10. Flag: is this date within the actual fact range? ───────────────────
-				    WithInFact    = Table.AddColumn(WithIsWeekend, "IsInFactRange",
-				                        each [Date] >= RawMin and [Date] <= RawMax, type logical),
-				
-				    // ── 11. Final column order ─────────────────────────────────────────────────
-				    Reordered     = Table.ReorderColumns(WithInFact, {
-				                        "DateKey", "Date",
-				                        "Year",
-				                        "QuarterNumber", "Quarter",
-				                        "MonthNumber", "MonthName", "MonthShort", "YearMonth",
-				                        "WeekOfYear", "YearWeek",
-				                        "DayOfMonth", "DayOfWeekNumber", "DayName", "DayShort",
-				                        "IsWeekend", "IsInFactRange"
-				                    })
+				  // ── 1. Pull anchor dates directly from the fact table ──────────────────────
+				  FactTable = StravaActivities, 
+				  RawMin = List.Min(FactTable[date]), 
+				  RawMax = List.Max(FactTable[date]), 
+				  // ── 2. 10% buffer on both ends (in whole days, rounded up) ────────────────
+				  SpanDays = Duration.Days(RawMax - RawMin), 
+				  BufferDays = Number.RoundUp(SpanDays * 0.10), 
+				  // ── 3. Snap to full-month boundaries ──────────────────────────────────────
+				  //    Start → 1st day of the month containing (RawMin − buffer)
+				  //    End   → last day of the month containing (RawMax + buffer)
+				  StartDate = Date.StartOfMonth(Date.AddDays(RawMin, - BufferDays)), 
+				  EndDate = Date.EndOfMonth(Date.AddDays(RawMax, BufferDays)), 
+				  // ── 4. Generate the full contiguous date list ──────────────────────────────
+				  TotalDays = Duration.Days(EndDate - StartDate) + 1, 
+				  DateList = List.Dates(StartDate, TotalDays, #duration(1, 0, 0, 0)), 
+				  DateTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error), 
+				  TypedDate = Table.TransformColumnTypes(DateTable, {{"Date", type date}}), 
+				  // ── 5. Surrogate key: integer YYYYMMDD ─────────────────────────────────────
+				  WithKey = Table.AddColumn(
+				    TypedDate, 
+				    "DateKey", 
+				    each Date.Year([Date]) * 10000 + Date.Month([Date]) * 100 + Date.Day([Date]), 
+				    Int64.Type
+				  ), 
+				  // ── 6. Year & Quarter ──────────────────────────────────────────────────────
+				  WithYear = Table.AddColumn(WithKey, "Year", each Date.Year([Date]), Int64.Type), 
+				  WithQtrNum = Table.AddColumn(
+				    WithYear, 
+				    "QuarterNumber", 
+				    each Date.QuarterOfYear([Date]), 
+				    Int64.Type
+				  ), 
+				  WithQtr = Table.AddColumn(
+				    WithQtrNum, 
+				    "Quarter", 
+				    each "Q" & Text.From(Date.QuarterOfYear([Date])), 
+				    type text
+				  ), 
+				  // ── 7. Month ───────────────────────────────────────────────────────────────
+				  WithMonthNum = Table.AddColumn(WithQtr, "MonthNumber", each Date.Month([Date]), Int64.Type), 
+				  WithMonthName = Table.AddColumn(WithMonthNum, "MonthName", each Date.MonthName([Date]), type text), 
+				  WithMonthShort = Table.AddColumn(
+				    WithMonthName, 
+				    "MonthShort", 
+				    each Text.Start(Date.MonthName([Date]), 3), 
+				    type text
+				  ), 
+				  WithYearMonth = Table.AddColumn(
+				    WithMonthShort, 
+				    "YearMonth", 
+				    each Text.From(Date.Year([Date])) & "-" & Text.PadStart(Text.From(Date.Month([Date])), 2, "0"), 
+				    type text
+				  ), 
+				  // ── 8. Week ────────────────────────────────────────────────────────────────
+				  WithWeekNum = Table.AddColumn(
+				    WithYearMonth, 
+				    "WeekOfYear", 
+				    each Date.WeekOfYear([Date]), 
+				    Int64.Type
+				  ), 
+				  WithYearWeek = Table.AddColumn(
+				    WithWeekNum, 
+				    "YearWeek", 
+				    each Text.From(Date.Year([Date]))
+				      & "-W"
+				      & Text.PadStart(Text.From(Date.WeekOfYear([Date])), 2, "0"), 
+				    type text
+				  ), 
+				  // ── 9. Day ─────────────────────────────────────────────────────────────────
+				  WithDayOfMonth = Table.AddColumn(WithYearWeek, "DayOfMonth", each Date.Day([Date]), Int64.Type), 
+				  // DayOfWeekNumber follows ISO 8601: Monday = 1 … Sunday = 7
+				  WithDOWNum = Table.AddColumn(
+				    WithDayOfMonth, 
+				    "DayOfWeekNumber", 
+				    each Date.DayOfWeek([Date], Day.Monday) + 1, 
+				    Int64.Type
+				  ), 
+				  WithDayName = Table.AddColumn(WithDOWNum, "DayName", each Date.DayOfWeekName([Date]), type text), 
+				  WithDayShort = Table.AddColumn(
+				    WithDayName, 
+				    "DayShort", 
+				    each Text.Start(Date.DayOfWeekName([Date]), 3), 
+				    type text
+				  ), 
+				  WithIsWeekend = Table.AddColumn(
+				    WithDayShort, 
+				    "IsWeekend", 
+				    each Date.DayOfWeek([Date], Day.Monday) >= 5, 
+				    type logical
+				  ), 
+				  // ── 10. Flag: is this date within the actual fact range? ───────────────────
+				  WithInFact = Table.AddColumn(
+				    WithIsWeekend, 
+				    "IsInFactRange", 
+				    each [Date] >= RawMin and [Date] <= RawMax, 
+				    type logical
+				  ), 
+				  // ── 11. Final column order ─────────────────────────────────────────────────
+				  Reordered = Table.ReorderColumns(
+				    WithInFact, 
+				    {
+				      "DateKey", 
+				      "Date", 
+				      "Year", 
+				      "QuarterNumber", 
+				      "Quarter", 
+				      "MonthNumber", 
+				      "MonthName", 
+				      "MonthShort", 
+				      "YearMonth", 
+				      "WeekOfYear", 
+				      "YearWeek", 
+				      "DayOfMonth", 
+				      "DayOfWeekNumber", 
+				      "DayName", 
+				      "DayShort", 
+				      "IsWeekend", 
+				      "IsInFactRange"
+				    }
+				  )
 				in
-				    Reordered
+				  Reordered
+				```
 
 	annotation PBI_NavigationStepName = Navigation
 

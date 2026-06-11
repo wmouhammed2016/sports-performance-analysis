@@ -53,11 +53,18 @@
     }
   ],
   "settings": {
+    "isPersistentUserStateDisabled": true,
     "useStylableVisualContainerHeader": true,
     "exportDataMode": "AllowSummarized",
     "defaultDrillFilterOtherVisuals": true,
+    "useCrossReportDrillthrough": true,
     "allowChangeFilterTypes": true,
+    "allowInlineExploration": true,
     "useEnhancedTooltips": true,
-    "useDefaultAggregateDisplayName": true
+    "useScaledTooltips": true,
+    "useDefaultAggregateDisplayName": true,
+    "queryLimitOption": "None",
+    "customMemoryLimit": "1048576",
+    "customTimeoutLimit": "225"
   }
 }

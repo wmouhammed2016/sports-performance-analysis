@@ -55,55 +55,61 @@ table DimActivityType
 
 	partition DimActivityType = m
 		mode: import
-		source =
+		source = ```
 				let
-				    // ── 1. Pull the three stable classifiers from the fact table ───────────────
-				    FactTable        = #"Strava Activities",
-				    Selected         = Table.SelectColumns(FactTable, {"name", "is_outdoor", "has_route"}),
-				    Distinct         = Table.Distinct(Selected),
-				
-				    // ── 2. Enforce correct types ───────────────────────────────────────────────
-				    Typed            = Table.TransformColumnTypes(Distinct, {
-				                           {"name",       type text},
-				                           {"is_outdoor", type logical},
-				                           {"has_route",  type logical}
-				                       }),
-				
-				    // ── 3. Surrogate key ───────────────────────────────────────────────────────
-				    WithKey          = Table.AddIndexColumn(Typed, "activity_type_key", 1, 1, Int64.Type),
-				
-				    // ── 4. Derived: activity category ─────────────────────────────────────────
-				    //    Groups the free-text name into a clean, controlled category label.
-				    //    Extend the lookup list here as new activity types are added.
-				    WithCategory     = Table.AddColumn(WithKey, "activity_category",
-				                           each
-				                               if Text.Contains(Text.Lower([name]), "run")  then "Running"
-				                               else if Text.Contains(Text.Lower([name]), "walk") then "Walking"
-				                               else if Text.Contains(Text.Lower([name]), "hiit") then "HIIT"
-				                               else if Text.Contains(Text.Lower([name]), "ride") then "Cycling"
-				                               else if Text.Contains(Text.Lower([name]), "swim") then "Swimming"
-				                               else "Other",
-				                           type text),
-				
-				    // ── 5. Derived: sport type (Cardio / Strength / Mixed) ────────────────────
-				    WithSportType    = Table.AddColumn(WithCategory, "sport_type",
-				                           each
-				                               if [activity_category] = "HIIT"     then "Strength & Conditioning"
-				                               else if [is_outdoor] = true          then "Cardio – Outdoor"
-				                               else                                       "Cardio – Indoor",
-				                           type text),
-				
-				    // ── 6. Final column order ──────────────────────────────────────────────────
-				    Reordered        = Table.ReorderColumns(WithSportType, {
-				                           "activity_type_key",
-				                           "name",
-				                           "activity_category",
-				                           "sport_type",
-				                           "is_outdoor",
-				                           "has_route"
-				                       })
+				  // ── 1. Pull the three stable classifiers from the fact table ───────────────
+				  FactTable = StravaActivities, 
+				  Selected = Table.SelectColumns(FactTable, {"name", "is_outdoor", "has_route"}), 
+				  Distinct = Table.Distinct(Selected), 
+				  // ── 2. Enforce correct types ───────────────────────────────────────────────
+				  Typed = Table.TransformColumnTypes(
+				    Distinct, 
+				    {{"name", type text}, {"is_outdoor", type logical}, {"has_route", type logical}}
+				  ), 
+				  // ── 3. Surrogate key ───────────────────────────────────────────────────────
+				  WithKey = Table.AddIndexColumn(Typed, "activity_type_key", 1, 1, Int64.Type), 
+				  // ── 4. Derived: activity category ─────────────────────────────────────────
+				  //    Groups the free-text name into a clean, controlled category label.
+				  //    Extend the lookup list here as new activity types are added.
+				  WithCategory = Table.AddColumn(
+				    WithKey, 
+				    "activity_category", 
+				    each 
+				      if Text.Contains(Text.Lower([name]), "run") then
+				        "Running"
+				      else if Text.Contains(Text.Lower([name]), "walk") then
+				        "Walking"
+				      else if Text.Contains(Text.Lower([name]), "hiit") then
+				        "HIIT"
+				      else if Text.Contains(Text.Lower([name]), "ride") then
+				        "Cycling"
+				      else if Text.Contains(Text.Lower([name]), "swim") then
+				        "Swimming"
+				      else
+				        "Other", 
+				    type text
+				  ), 
+				  // ── 5. Derived: sport type (Cardio / Strength / Mixed) ────────────────────
+				  WithSportType = Table.AddColumn(
+				    WithCategory, 
+				    "sport_type", 
+				    each 
+				      if [activity_category] = "HIIT" then
+				        "Strength & Conditioning"
+				      else if [is_outdoor] = true then
+				        "Cardio – Outdoor"
+				      else
+				        "Cardio – Indoor", 
+				    type text
+				  ), 
+				  // ── 6. Final column order ──────────────────────────────────────────────────
+				  Reordered = Table.ReorderColumns(
+				    WithSportType, 
+				    {"activity_type_key", "name", "activity_category", "sport_type", "is_outdoor", "has_route"}
+				  )
 				in
-				    Reordered
+				  Reordered
+				```
 
 	annotation PBI_NavigationStepName = Navigation
 

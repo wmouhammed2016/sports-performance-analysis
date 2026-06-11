@@ -117,90 +117,109 @@ table DimGeography
 
 	partition DimGeography = m
 		mode: import
-		source =
+		source = ```
 				let
-				    // ── 1. Pull geographic columns from the fact table ─────────────────────────
-				    FactTable         = #"Strava Activities",
-				    Selected          = Table.SelectColumns(FactTable, {
-				                            "start_lat", "start_lng",
-				                            "end_lat",   "end_lng",
-				                            "timezone",  "utc_offset"
-				                        }),
-				
-				    // ── 2. Enforce correct types ───────────────────────────────────────────────
-				    Typed             = Table.TransformColumnTypes(Selected, {
-				                            {"start_lat",  type number},
-				                            {"start_lng",  type number},
-				                            {"end_lat",    type number},
-				                            {"end_lng",    type number},
-				                            {"timezone",   type text},
-				                            {"utc_offset", Int64.Type}
-				                        }),
-				
-				    // ── 3. Round coordinates to 3 decimal places (~111 m precision) ───────────
-				    //    This clusters nearby GPS points into a single geography row,
-				    //    preventing a near-unique row per activity while preserving
-				    //    enough precision to distinguish different neighbourhoods.
-				    Rounded           = Table.TransformColumns(Typed, {
-				                            {"start_lat", each if _ = null then null else Number.Round(_, 3), type number},
-				                            {"start_lng", each if _ = null then null else Number.Round(_, 3), type number},
-				                            {"end_lat",   each if _ = null then null else Number.Round(_, 3), type number},
-				                            {"end_lng",   each if _ = null then null else Number.Round(_, 3), type number}
-				                        }),
-				
-				    // ── 4. Deduplicate on the rounded footprint + timezone ────────────────────
-				    Distinct          = Table.Distinct(Rounded),
-				
-				    // ── 5. Surrogate key ───────────────────────────────────────────────────────
-				    WithKey           = Table.AddIndexColumn(Distinct, "geography_key", 1, 1, Int64.Type),
-				
-				    // ── 6. Derive area label from timezone + null check ───────────────────────
-				    //    Null coordinates = indoor session with no GPS fix.
-				    //    The two Cairo clusters are separated by their rounded start_lat
-				    //    (30.374–30.377 = Maadi area, 31.309 = Heliopolis area).
-				    WithAreaLabel     = Table.AddColumn(WithKey, "area_label",
-				                            each
-				                                if [start_lat] = null then "Indoor – No GPS"
-				                                else if Number.Round([start_lat], 1) = 30.4 then "Cairo – Maadi"
-				                                else if Number.Round([start_lat], 1) = 31.3 then "Cairo – Heliopolis"
-				                                else "Cairo – Other",
-				                            type text),
-				
-				    // ── 7. Derive city and country from timezone ───────────────────────────────
-				    WithCity          = Table.AddColumn(WithAreaLabel, "city",
-				                            each
-				                                if [start_lat] = null then null
-				                                else "Cairo",
-				                            type text),
-				    WithCountry       = Table.AddColumn(WithCity, "country",
-				                            each "Egypt", type text),
-				
-				    // ── 8. Extract clean IANA timezone identifier ──────────────────────────────
-				    //    Source format: "(GMT+02:00) Africa/Cairo" → extract the IANA part
-				    WithIANA          = Table.AddColumn(WithCountry, "timezone_iana",
-				                            each
-				                                let raw = [timezone]
-				                                in if raw = null then null
-				                                   else Text.Trim(Text.AfterDelimiter(raw, ") ")),
-				                            type text),
-				
-				    // ── 9. UTC offset label ────────────────────────────────────────────────────
-				    WithOffsetLabel   = Table.AddColumn(WithIANA, "utc_offset_label",
-				                            each "UTC+" & Text.From([utc_offset]),
-				                            type text),
-				
-				    // ── 10. Final column order ─────────────────────────────────────────────────
-				    Reordered         = Table.ReorderColumns(WithOffsetLabel, {
-				                            "geography_key",
-				                            "area_label",
-				                            "city", "country",
-				                            "start_lat", "start_lng",
-				                            "end_lat",   "end_lng",
-				                            "timezone_iana", "timezone",
-				                            "utc_offset", "utc_offset_label"
-				                        })
+				  // ── 1. Pull geographic columns from the fact table ─────────────────────────
+				  FactTable = StravaActivities, 
+				  Selected = Table.SelectColumns(
+				    FactTable, 
+				    {"start_lat", "start_lng", "end_lat", "end_lng", "timezone", "utc_offset"}
+				  ), 
+				  // ── 2. Enforce correct types ───────────────────────────────────────────────
+				  Typed = Table.TransformColumnTypes(
+				    Selected, 
+				    {
+				      {"start_lat", type number}, 
+				      {"start_lng", type number}, 
+				      {"end_lat", type number}, 
+				      {"end_lng", type number}, 
+				      {"timezone", type text}, 
+				      {"utc_offset", Int64.Type}
+				    }
+				  ), 
+				  // ── 3. Round coordinates to 3 decimal places (~111 m precision) ───────────
+				  //    This clusters nearby GPS points into a single geography row,
+				  //    preventing a near-unique row per activity while preserving
+				  //    enough precision to distinguish different neighbourhoods.
+				  Rounded = Table.TransformColumns(
+				    Typed, 
+				    {
+				      {"start_lat", each if _ = null then null else Number.Round(_, 3), type number}, 
+				      {"start_lng", each if _ = null then null else Number.Round(_, 3), type number}, 
+				      {"end_lat", each if _ = null then null else Number.Round(_, 3), type number}, 
+				      {"end_lng", each if _ = null then null else Number.Round(_, 3), type number}
+				    }
+				  ), 
+				  // ── 4. Deduplicate on the rounded footprint + timezone ────────────────────
+				  Distinct = Table.Distinct(Rounded), 
+				  // ── 5. Surrogate key ───────────────────────────────────────────────────────
+				  WithKey = Table.AddIndexColumn(Distinct, "geography_key", 1, 1, Int64.Type), 
+				  // ── 6. Derive area label from timezone + null check ───────────────────────
+				  //    Null coordinates = indoor session with no GPS fix.
+				  //    The two Cairo clusters are separated by their rounded start_lat
+				  //    (30.374–30.377 = Maadi area, 31.309 = Heliopolis area).
+				  WithAreaLabel = Table.AddColumn(
+				    WithKey, 
+				    "area_label", 
+				    each 
+				      if [start_lat] = null then
+				        "Indoor – No GPS"
+				      else if Number.Round([start_lat], 1) = 30.4 then
+				        "Cairo – Maadi"
+				      else if Number.Round([start_lat], 1) = 31.3 then
+				        "Cairo – Heliopolis"
+				      else
+				        "Cairo – Other", 
+				    type text
+				  ), 
+				  // ── 7. Derive city and country from timezone ───────────────────────────────
+				  WithCity = Table.AddColumn(
+				    WithAreaLabel, 
+				    "city", 
+				    each if [start_lat] = null then null else "Cairo", 
+				    type text
+				  ), 
+				  WithCountry = Table.AddColumn(WithCity, "country", each "Egypt", type text), 
+				  // ── 8. Extract clean IANA timezone identifier ──────────────────────────────
+				  //    Source format: "(GMT+02:00) Africa/Cairo" → extract the IANA part
+				  WithIANA = Table.AddColumn(
+				    WithCountry, 
+				    "timezone_iana", 
+				    each 
+				      let
+				        raw = [timezone]
+				      in
+				        if raw = null then null else Text.Trim(Text.AfterDelimiter(raw, ") ")), 
+				    type text
+				  ), 
+				  // ── 9. UTC offset label ────────────────────────────────────────────────────
+				  WithOffsetLabel = Table.AddColumn(
+				    WithIANA, 
+				    "utc_offset_label", 
+				    each "UTC+" & Text.From([utc_offset]), 
+				    type text
+				  ), 
+				  // ── 10. Final column order ─────────────────────────────────────────────────
+				  Reordered = Table.ReorderColumns(
+				    WithOffsetLabel, 
+				    {
+				      "geography_key", 
+				      "area_label", 
+				      "city", 
+				      "country", 
+				      "start_lat", 
+				      "start_lng", 
+				      "end_lat", 
+				      "end_lng", 
+				      "timezone_iana", 
+				      "timezone", 
+				      "utc_offset", 
+				      "utc_offset_label"
+				    }
+				  )
 				in
-				    Reordered
+				  Reordered
+				```
 
 	annotation PBI_NavigationStepName = Navigation
 

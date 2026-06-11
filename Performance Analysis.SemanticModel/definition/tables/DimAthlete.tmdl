@@ -75,32 +75,33 @@ table DimAthlete
 		mode: import
 		source = ```
 				let
-				    // ── 1. Pull distinct athlete IDs from the fact table ───────────────────────
-				    FactTable      = #"Strava Activities",
-				    DistinctIDs    = List.Distinct(FactTable[athlete_id]),
-				    IDTable        = Table.FromList(DistinctIDs, Splitter.SplitByNothing(), {"athlete_id"}, null, ExtraValues.Error),
-				    TypedIDs       = Table.TransformColumnTypes(IDTable, {{"athlete_id", Int64.Type}}),
-				
-				    // ── 2. Surrogate key ───────────────────────────────────────────────────────
-				    WithKey        = Table.AddIndexColumn(TypedIDs, "athlete_key", 1, 1, Int64.Type),
-				
-				    // ── 3. Extensible attribute columns (stubbed — fill in manually or via API) 
-				    WithName       = Table.AddColumn(WithKey, "athlete_name", each null, type text),
-				    WithGender     = Table.AddColumn(WithName, "gender", each null, type text),
-				    WithCity       = Table.AddColumn(WithGender, "city", each null, type text),
-				    WithCountry    = Table.AddColumn(WithCity, "country", each null, type text),
-				    WithWeightKg   = Table.AddColumn(WithCountry, "weight_kg", each null, type number),
-				    WithFTP        = Table.AddColumn(WithWeightKg, "ftp", each null, Int64.Type),
-				
-				    // ── 4. Final column order ──────────────────────────────────────────────────
-				    Reordered      = Table.ReorderColumns(WithFTP, {
-				                         "athlete_key", "athlete_id",
-				                         "athlete_name", "gender",
-				                         "city", "country",
-				                         "weight_kg", "ftp"
-				                     })
+				  // ── 1. Pull distinct athlete IDs from the fact table ───────────────────────
+				  FactTable = StravaActivities, 
+				  DistinctIDs = List.Distinct(FactTable[athlete_id]), 
+				  IDTable = Table.FromList(
+				    DistinctIDs, 
+				    Splitter.SplitByNothing(), 
+				    {"athlete_id"}, 
+				    null, 
+				    ExtraValues.Error
+				  ), 
+				  TypedIDs = Table.TransformColumnTypes(IDTable, {{"athlete_id", Int64.Type}}), 
+				  // ── 2. Surrogate key ───────────────────────────────────────────────────────
+				  WithKey = Table.AddIndexColumn(TypedIDs, "athlete_key", 1, 1, Int64.Type), 
+				  // ── 3. Extensible attribute columns (stubbed — fill in manually or via API) 
+				  WithName = Table.AddColumn(WithKey, "athlete_name", each null, type text), 
+				  WithGender = Table.AddColumn(WithName, "gender", each null, type text), 
+				  WithCity = Table.AddColumn(WithGender, "city", each null, type text), 
+				  WithCountry = Table.AddColumn(WithCity, "country", each null, type text), 
+				  WithWeightKg = Table.AddColumn(WithCountry, "weight_kg", each null, type number), 
+				  WithFTP = Table.AddColumn(WithWeightKg, "ftp", each null, Int64.Type), 
+				  // ── 4. Final column order ──────────────────────────────────────────────────
+				  Reordered = Table.ReorderColumns(
+				    WithFTP, 
+				    {"athlete_key", "athlete_id", "athlete_name", "gender", "city", "country", "weight_kg", "ftp"}
+				  )
 				in
-				    Reordered
+				  Reordered
 				```
 
 	annotation PBI_NavigationStepName = Navigation

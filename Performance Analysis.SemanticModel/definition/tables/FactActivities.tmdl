@@ -208,167 +208,207 @@ table FactActivities
 
 	partition FactActivities = m
 		mode: import
-		source =
+		source = ```
 				let
-				    // ═══════════════════════════════════════════════════════════════════════════
-				    // FACT_ACTIVITIES  v2 — fixed FK lookup scoping for activity_type and hr_zone
-				    // ═══════════════════════════════════════════════════════════════════════════
-				
-				    Source            = #"Strava Activities",
-				
-				    // ── STEP 1: Select columns ─────────────────────────────────────────────────
-				    Selected          = Table.SelectColumns(Source, {
-				                            "id", "date", "athlete_id",
-				                            "name", "is_outdoor", "has_route",
-				                            "start_lat", "start_lng", "end_lat", "end_lng",
-				                            "timezone", "utc_offset", "hr_zone",
-				                            "distance_km", "moving_time_min", "elapsed_time_min",
-				                            "total_elevation_gain", "pace_min_per_km",
-				                            "average_speed_kmh", "max_speed_kmh",
-				                            "average_heartrate", "max_heartrate",
-				                            "average_cadence", "suffer_score",
-				                            "elev_high", "elev_low", "distance_bucket"
-				                        }),
-				
-				    // ── STEP 2: Enforce types ──────────────────────────────────────────────────
-				    Typed             = Table.TransformColumnTypes(Selected, {
-				                            {"id",                   Int64.Type},
-				                            {"date",                 type date},
-				                            {"athlete_id",           Int64.Type},
-				                            {"name",                 type text},
-				                            {"is_outdoor",           type logical},
-				                            {"has_route",            type logical},
-				                            {"start_lat",            type number},
-				                            {"start_lng",            type number},
-				                            {"end_lat",              type number},
-				                            {"end_lng",              type number},
-				                            {"timezone",             type text},
-				                            {"utc_offset",           Int64.Type},
-				                            {"hr_zone",              type text},
-				                            {"distance_km",          type number},
-				                            {"moving_time_min",      type number},
-				                            {"elapsed_time_min",     type number},
-				                            {"total_elevation_gain", type number},
-				                            {"pace_min_per_km",      type number},
-				                            {"average_speed_kmh",    type number},
-				                            {"max_speed_kmh",        type number},
-				                            {"average_heartrate",    type number},
-				                            {"max_heartrate",        Int64.Type},
-				                            {"average_cadence",      type number},
-				                            {"suffer_score",         Int64.Type},
-				                            {"elev_high",            type number},
-				                            {"elev_low",             type number},
-				                            {"distance_bucket",      type text}
-				                        }),
-				
-				    // ── STEP 3: FK → date_key ──────────────────────────────────────────────────
-				    WithDateKey       = Table.AddColumn(Typed, "date_key",
-				                            each Date.Year([date]) * 10000
-				                               + Date.Month([date]) * 100
-				                               + Date.Day([date]),
-				                            Int64.Type),
-				
-				    // ── STEP 4: FK → activity_type_key ────────────────────────────────────────
-				    //    Capture row values into let-variables BEFORE entering Table.SelectRows
-				    //    so the lambda _ refers only to DimActivityType rows, not fact rows.
-				    DimActivity       = DimActivityType,
-				    WithActivityKey   = Table.AddColumn(WithDateKey, "activity_type_key",
-				                            each
-				                                let
-				                                    fName       = [name],
-				                                    fIsOutdoor  = [is_outdoor],
-				                                    fHasRoute   = [has_route],
-				                                    row = Table.SelectRows(DimActivity,
-				                                              each [name]       = fName
-				                                                and [is_outdoor] = fIsOutdoor
-				                                                and [has_route]  = fHasRoute)
-				                                in
-				                                    if Table.IsEmpty(row)
-				                                    then null
-				                                    else row{0}[activity_type_key],
-				                            Int64.Type),
-				
-				    // ── STEP 5: FK → geography_key ────────────────────────────────────────────
-				    DimGeo            = DimGeography,
-				    WithGeoKey        = Table.AddColumn(WithActivityKey, "geography_key",
-				                            each
-				                                let
-				                                    rStartLat = if [start_lat] = null then null
-				                                                else Number.Round([start_lat], 3),
-				                                    rStartLng = if [start_lng] = null then null
-				                                                else Number.Round([start_lng], 3),
-				                                    rEndLat   = if [end_lat] = null then null
-				                                                else Number.Round([end_lat], 3),
-				                                    rEndLng   = if [end_lng] = null then null
-				                                                else Number.Round([end_lng], 3),
-				                                    rOffset   = [utc_offset],
-				                                    row       = Table.SelectRows(DimGeo,
-				                                                    each [start_lat]  = rStartLat
-				                                                     and [start_lng]  = rStartLng
-				                                                     and [end_lat]    = rEndLat
-				                                                     and [end_lng]    = rEndLng
-				                                                     and [utc_offset] = rOffset)
-				                                in
-				                                    if Table.IsEmpty(row)
-				                                    then null
-				                                    else row{0}[geography_key],
-				                            Int64.Type),
-				
-				    // ── STEP 6: FK → hr_zone_key ──────────────────────────────────────────────
-				    //    Null hr_zone → key 0 (No Data row). Non-null captured into let-variable.
-				    DimHR             = DimHRZone,
-				    WithHRKey         = Table.AddColumn(WithGeoKey, "hr_zone_key",
-				                            each
-				                                if [hr_zone] = null then 0
-				                                else
-				                                    let
-				                                        fZone = [hr_zone],
-				                                        row   = Table.SelectRows(DimHR,
-				                                                    each [hr_zone] = fZone)
-				                                    in
-				                                        if Table.IsEmpty(row)
-				                                        then null
-				                                        else row{0}[hr_zone_key],
-				                            Int64.Type),
-				
-				    // ── STEP 7: FK → athlete_key ──────────────────────────────────────────────
-				    DimAth            = DimAthlete,
-				    WithAthleteKey    = Table.AddColumn(WithHRKey, "athlete_key",
-				                            each
-				                                let
-				                                    fAthleteId = [athlete_id],
-				                                    row = Table.SelectRows(DimAth,
-				                                              each [athlete_id] = fAthleteId)
-				                                in
-				                                    if Table.IsEmpty(row)
-				                                    then null
-				                                    else row{0}[athlete_key],
-				                            Int64.Type),
-				
-				    // ── STEP 8: Drop raw join columns ─────────────────────────────────────────
-				    Cleaned           = Table.RemoveColumns(WithAthleteKey, {
-				                            "name", "is_outdoor", "has_route",
-				                            "start_lat", "start_lng",
-				                            "end_lat",   "end_lng",
-				                            "timezone",  "utc_offset",
-				                            "hr_zone",   "athlete_id",
-				                            "date"
-				                        }),
-				
-				    // ── STEP 9: Final column order ─────────────────────────────────────────────
-				    Reordered         = Table.ReorderColumns(Cleaned, {
-				                            "id",
-				                            "date_key", "activity_type_key", "geography_key",
-				                            "hr_zone_key", "athlete_key",
-				                            "distance_km", "distance_bucket",
-				                            "pace_min_per_km", "average_speed_kmh", "max_speed_kmh",
-				                            "moving_time_min", "elapsed_time_min",
-				                            "total_elevation_gain", "elev_high", "elev_low",
-				                            "average_heartrate", "max_heartrate",
-				                            "average_cadence", "suffer_score"
-				                        })
+				  // ═══════════════════════════════════════════════════════════════════════════
+				  // FACT_ACTIVITIES  v2 — fixed FK lookup scoping for activity_type and hr_zone
+				  // ═══════════════════════════════════════════════════════════════════════════
+				  Source = StravaActivities, 
+				  // ── STEP 1: Select columns ─────────────────────────────────────────────────
+				  Selected = Table.SelectColumns(
+				    Source, 
+				    {
+				      "id", 
+				      "date", 
+				      "athlete_id", 
+				      "name", 
+				      "is_outdoor", 
+				      "has_route", 
+				      "start_lat", 
+				      "start_lng", 
+				      "end_lat", 
+				      "end_lng", 
+				      "timezone", 
+				      "utc_offset", 
+				      "hr_zone", 
+				      "distance_km", 
+				      "moving_time_min", 
+				      "elapsed_time_min", 
+				      "total_elevation_gain", 
+				      "pace_min_per_km", 
+				      "average_speed_kmh", 
+				      "max_speed_kmh", 
+				      "average_heartrate", 
+				      "max_heartrate", 
+				      "average_cadence", 
+				      "suffer_score", 
+				      "elev_high", 
+				      "elev_low", 
+				      "distance_bucket"
+				    }
+				  ), 
+				  // ── STEP 2: Enforce types ──────────────────────────────────────────────────
+				  Typed = Table.TransformColumnTypes(
+				    Selected, 
+				    {
+				      {"id", Int64.Type}, 
+				      {"date", type date}, 
+				      {"athlete_id", Int64.Type}, 
+				      {"name", type text}, 
+				      {"is_outdoor", type logical}, 
+				      {"has_route", type logical}, 
+				      {"start_lat", type number}, 
+				      {"start_lng", type number}, 
+				      {"end_lat", type number}, 
+				      {"end_lng", type number}, 
+				      {"timezone", type text}, 
+				      {"utc_offset", Int64.Type}, 
+				      {"hr_zone", type text}, 
+				      {"distance_km", type number}, 
+				      {"moving_time_min", type number}, 
+				      {"elapsed_time_min", type number}, 
+				      {"total_elevation_gain", type number}, 
+				      {"pace_min_per_km", type number}, 
+				      {"average_speed_kmh", type number}, 
+				      {"max_speed_kmh", type number}, 
+				      {"average_heartrate", type number}, 
+				      {"max_heartrate", Int64.Type}, 
+				      {"average_cadence", type number}, 
+				      {"suffer_score", Int64.Type}, 
+				      {"elev_high", type number}, 
+				      {"elev_low", type number}, 
+				      {"distance_bucket", type text}
+				    }
+				  ), 
+				  // ── STEP 3: FK → date_key ──────────────────────────────────────────────────
+				  WithDateKey = Table.AddColumn(
+				    Typed, 
+				    "date_key", 
+				    each Date.Year([date]) * 10000 + Date.Month([date]) * 100 + Date.Day([date]), 
+				    Int64.Type
+				  ), 
+				  // ── STEP 4: FK → activity_type_key ────────────────────────────────────────
+				  //    Capture row values into let-variables BEFORE entering Table.SelectRows
+				  //    so the lambda _ refers only to DimActivityType rows, not fact rows.
+				  DimActivity = DimActivityType, 
+				  WithActivityKey = Table.AddColumn(
+				    WithDateKey, 
+				    "activity_type_key", 
+				    each 
+				      let
+				        fName = [name], 
+				        fIsOutdoor = [is_outdoor], 
+				        fHasRoute = [has_route], 
+				        row = Table.SelectRows(
+				          DimActivity, 
+				          each [name] = fName and [is_outdoor] = fIsOutdoor and [has_route] = fHasRoute
+				        )
+				      in
+				        if Table.IsEmpty(row) then null else row{0}[activity_type_key], 
+				    Int64.Type
+				  ), 
+				  // ── STEP 5: FK → geography_key ────────────────────────────────────────────
+				  DimGeo = DimGeography, 
+				  WithGeoKey = Table.AddColumn(
+				    WithActivityKey, 
+				    "geography_key", 
+				    each 
+				      let
+				        rStartLat = if [start_lat] = null then null else Number.Round([start_lat], 3), 
+				        rStartLng = if [start_lng] = null then null else Number.Round([start_lng], 3), 
+				        rEndLat = if [end_lat] = null then null else Number.Round([end_lat], 3), 
+				        rEndLng = if [end_lng] = null then null else Number.Round([end_lng], 3), 
+				        rOffset = [utc_offset], 
+				        row = Table.SelectRows(
+				          DimGeo, 
+				          each [start_lat]
+				            = rStartLat
+				            and [start_lng] = rStartLng
+				            and [end_lat] = rEndLat
+				            and [end_lng] = rEndLng
+				            and [utc_offset] = rOffset
+				        )
+				      in
+				        if Table.IsEmpty(row) then null else row{0}[geography_key], 
+				    Int64.Type
+				  ), 
+				  // ── STEP 6: FK → hr_zone_key ──────────────────────────────────────────────
+				  //    Null hr_zone → key 0 (No Data row). Non-null captured into let-variable.
+				  DimHR = DimHRZone, 
+				  WithHRKey = Table.AddColumn(
+				    WithGeoKey, 
+				    "hr_zone_key", 
+				    each 
+				      if [hr_zone] = null then
+				        0
+				      else
+				        let
+				          fZone = [hr_zone], 
+				          row   = Table.SelectRows(DimHR, each [hr_zone] = fZone)
+				        in
+				          if Table.IsEmpty(row) then null else row{0}[hr_zone_key], 
+				    Int64.Type
+				  ), 
+				  // ── STEP 7: FK → athlete_key ──────────────────────────────────────────────
+				  DimAth = DimAthlete, 
+				  WithAthleteKey = Table.AddColumn(
+				    WithHRKey, 
+				    "athlete_key", 
+				    each 
+				      let
+				        fAthleteId = [athlete_id], 
+				        row        = Table.SelectRows(DimAth, each [athlete_id] = fAthleteId)
+				      in
+				        if Table.IsEmpty(row) then null else row{0}[athlete_key], 
+				    Int64.Type
+				  ), 
+				  // ── STEP 8: Drop raw join columns ─────────────────────────────────────────
+				  Cleaned = Table.RemoveColumns(
+				    WithAthleteKey, 
+				    {
+				      "name", 
+				      "is_outdoor", 
+				      "has_route", 
+				      "start_lat", 
+				      "start_lng", 
+				      "end_lat", 
+				      "end_lng", 
+				      "timezone", 
+				      "utc_offset", 
+				      "hr_zone", 
+				      "athlete_id", 
+				      "date"
+				    }
+				  ), 
+				  // ── STEP 9: Final column order ─────────────────────────────────────────────
+				  Reordered = Table.ReorderColumns(
+				    Cleaned, 
+				    {
+				      "id", 
+				      "date_key", 
+				      "activity_type_key", 
+				      "geography_key", 
+				      "hr_zone_key", 
+				      "athlete_key", 
+				      "distance_km", 
+				      "distance_bucket", 
+				      "pace_min_per_km", 
+				      "average_speed_kmh", 
+				      "max_speed_kmh", 
+				      "moving_time_min", 
+				      "elapsed_time_min", 
+				      "total_elevation_gain", 
+				      "elev_high", 
+				      "elev_low", 
+				      "average_heartrate", 
+				      "max_heartrate", 
+				      "average_cadence", 
+				      "suffer_score"
+				    }
+				  )
 				in
-				    Reordered
+				  Reordered
+				```
 
 	annotation PBI_NavigationStepName = Navigation
 
