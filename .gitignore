@@ -20,4 +20,4 @@ Strava_Activities_N.json
 api_call_data_fetch.ipynb
 new_tokens_file.json
 test.txt
-data_preprocessing.ipynb
+activities_preprocessing.ipynb
