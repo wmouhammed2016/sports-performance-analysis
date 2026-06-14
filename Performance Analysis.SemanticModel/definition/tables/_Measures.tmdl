@@ -443,6 +443,7 @@ table _Measures
 
 	/// Cardiac Efficiency Index = (avg_heartrate x moving_time_min) / distance_km. Lower = more efficient heart. Only calculated for sessions with HR data and distance > 0.
 	measure 'Cardiac Efficiency Index' =
+			
 			VAR HRSessions =
 			    FILTER(
 			        FactActivities,
