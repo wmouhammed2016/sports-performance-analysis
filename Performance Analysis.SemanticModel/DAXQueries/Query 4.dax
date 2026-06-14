@@ -1,0 +1,6 @@
+EVALUATE
+	FILTER(
+        ALL( DimDate ),
+        DimDate[Date] <= MAX( DimDate[Date] )
+            && DimDate[IsInFactRange] = TRUE()
+    )

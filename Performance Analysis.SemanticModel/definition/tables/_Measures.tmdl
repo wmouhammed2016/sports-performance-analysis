@@ -2,7 +2,7 @@ table _Measures
 	lineageTag: 61cae5f7-e73f-4e07-8ed1-06fa52ee1eae
 
 	/// Total number of activity sessions in the current filter context.
-	measure '# Activities' = COUNTROWS( FactActivities )
+	measure '# Activities' = CALCULATE(COUNTROWS( FactActivities), FactActivities[average_heartrate] > 0)
 		formatString: #,0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 7a3e832f-a949-4645-8890-a0b3472cb15e
@@ -10,7 +10,7 @@ table _Measures
 	/// Sessions where is_outdoor = TRUE.
 	measure '# Outdoor Activities' =
 			CALCULATE(
-			    COUNTROWS( FactActivities ),
+			    [# Activities],
 			    DimActivityType[is_outdoor] = TRUE()
 			)
 		formatString: #,0
@@ -20,7 +20,7 @@ table _Measures
 	/// Sessions categorised as HIIT.
 	measure '# HIIT Sessions' =
 			CALCULATE(
-			    COUNTROWS( FactActivities ),
+			    [# Activities],
 			    DimActivityType[activity_category] = "HIIT"
 			)
 		formatString: #,0
@@ -28,7 +28,13 @@ table _Measures
 		lineageTag: 450b703e-3219-46f5-a3fd-b2fc126b9106
 
 	/// Sum of distance_km across all sessions in context.
-	measure 'Total Distance (km)' = SUM( FactActivities[distance_km] )
+	measure 'Total Distance (km)' = ```
+			
+			    CALCULATE(
+			        SUM( FactActivities[distance_km] ),
+			        FactActivities[distance_km] > 0
+			    )
+			```
 		formatString: #,0.0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 46c3fbc3-c142-4432-bf67-8662203e037d
@@ -52,7 +58,11 @@ table _Measures
 		lineageTag: 99eead87-359b-4afb-877a-9ef636379f79
 
 	/// Average distance per session.
-	measure 'Avg Distance (km)' = AVERAGE( FactActivities[distance_km] )
+	measure 'Avg Distance (km)' =
+			CALCULATE(
+			                        AVERAGE( FactActivities[distance_km] ),
+			                        FactActivities[distance_km] > 0
+			)
 		formatString: #,0.0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: e0c3f1ed-70a4-4924-9b10-1fc64e91a2a9
@@ -181,17 +191,26 @@ table _Measures
 
 	/// Running total of distance from the first date to the current date in context. Works with date slicer.
 	measure 'Cumulative Distance (km)' =
-			CALCULATE(
-			    [Total Distance (km)],
-			    FILTER(
-			        ALL( DimDate ),
-			        DimDate[Date] <= MAX( DimDate[Date] )
-			            && DimDate[IsInFactRange] = TRUE()
+			
+			VAR LastActivityDate = MAX( FactActivities[date] )
+			VAR CurrentDate     = MAX( DimDate[Date] )
+			RETURN
+			    IF(
+			        CurrentDate > LastActivityDate,
+			        BLANK(),
+			        CALCULATE(
+			            [Total Distance (km)],
+			            FILTER(
+			                ALL( DimDate ),
+			                DimDate[Date] <= CurrentDate
+			                    && DimDate[IsInFactRange] = TRUE()
+			            )
+			        )
 			    )
-			)
-		formatString: #,0.0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 8ac4416a-0224-4f1c-8433-ec22fd9137a2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	/// Running total of moving time in hours up to the current date.
 	measure 'Cumulative Moving Time (hrs)' =
@@ -219,7 +238,14 @@ table _Measures
 		lineageTag: 2a06e3a0-26a0-4fe6-b85b-961b34b740bd
 
 	/// Activity count per HR zone when DimHRZone[zone_label] is on rows.
-	measure '# Activities in Zone' = CALCULATE( COUNTROWS( FactActivities ) )
+	measure '# Activities in Zone' = ```
+			
+			    // Added the condition of HR > 0 to ensure that we ONLY have valid activities without the missing HR activities.
+			    CALCULATE( 
+			        COUNTROWS( FactActivities ), 
+			        FactActivities[average_heartrate] > 0 
+			        )
+			```
 		formatString: #,0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 879bf569-475a-4ead-8934-b5147b9e1834
@@ -673,6 +699,68 @@ table _Measures
 		formatString: #,0
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 639fa126-5dd2-41f4-9227-dda084f5aaa5
+
+	/// Counts outdoor sessions by passing a FILTER iterator over DimActivityType into CALCULATE, rather than using a direct column filter. Alternative to # Outdoor Activities which uses a direct predicate filter.
+	measure '# Outdoor Activities - V2' =
+			CALCULATE(
+			    COUNTROWS( FactActivities ),
+			    FILTER(
+			        DimActivityType,
+			        DimActivityType[is_outdoor] = TRUE()
+			    )
+			)
+		formatString: #,0
+		displayFolder: TestMeasures
+		lineageTag: 15abfbdf-4257-44fb-ab99-bf4b017e658a
+
+	/// Counts outdoor sessions without CALCULATE by using FILTER directly on FactActivities with a RELATED lookup into DimActivityType. No context transition occurs — the filter is applied row by row on the fact table.
+	measure '# Outdoor Activities - V3' =
+			COUNTROWS(
+			    FILTER(
+			        FactActivities,
+			        RELATED( DimActivityType[is_outdoor] ) = TRUE()
+			    )
+			)
+		formatString: #,0
+		displayFolder: TestMeasures
+		lineageTag: 7bcef9cd-98f9-4dda-b74f-b9deb002d531
+
+	measure AC = ```
+			
+			    COUNTROWS(
+			        FILTER(
+			            FactActivities,
+			            ISBLANK([Avg Cadence (spm)])
+			        )
+			    )
+			```
+		displayFolder: TestMeasures
+		lineageTag: 7abb7757-2085-4bfd-8d1d-3dc8648ca6c6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Distance =
+			CALCULATE(
+			                AVERAGE(FactActivities[distance_km]),
+			                FactActivities[distance_km] > 0)
+		formatString: 0
+		displayFolder: TestMeasures
+		lineageTag: dd4b398f-83c6-4bdc-993f-d660beaed831
+
+	measure avg_distance_t = ```
+			
+			    AVERAGEX(
+			        FILTER(
+			            FactActivities,
+			            FactActivities[distance_km] > 0
+			        ),
+			        FactActivities[distance_km]
+			    )
+			```
+		displayFolder: TestMeasures
+		lineageTag: 2543dfae-833b-4545-9df4-b74b290d794c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	partition _Measures = m
 		mode: import

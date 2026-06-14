@@ -36,7 +36,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["StravaActivities","DimDate","DimAthlete","DimActivityType","DimGeography","DimHRZone","FactActivities","_Measures","DataSource"]
 
-annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling","DaxQueryView_Desktop"]
 
 ref table DimDate
 ref table DimHRZone

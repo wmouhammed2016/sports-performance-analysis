@@ -206,6 +206,17 @@ table FactActivities
 
 		annotation SummarizationSetBy = Automatic
 
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e13f7bd7-bd68-47d7-a806-8256afbea9ce
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition FactActivities = m
 		mode: import
 		queryGroup: 'Fact Queries'
@@ -386,8 +397,7 @@ table FactActivities
 				      "timezone", 
 				      "utc_offset", 
 				      "hr_zone", 
-				      "athlete_id", 
-				      "date"
+				      "athlete_id"
 				    }
 				  ), 
 				  // ── STEP 10: Final column order ────────────────────────────────────────────
@@ -395,6 +405,7 @@ table FactActivities
 				    Cleaned, 
 				    {
 				      "id", 
+				      "date",
 				      "date_key", 
 				      "activity_type_key", 
 				      "geography_key", 

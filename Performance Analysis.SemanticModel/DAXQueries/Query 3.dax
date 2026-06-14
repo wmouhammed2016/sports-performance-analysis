@@ -1,0 +1,5 @@
+EVALUATE
+	FILTER(
+		FactActivities,
+		FactActivities[distance_km] > 0
+	)
