@@ -7,3 +7,95 @@ expression DataSource = "C:\Users\waleedmouhammed\OneDrive\Documents\Strava_Anal
 
 	annotation PBI_ResultType = Text
 
+expression StravaActivities = ```
+		let
+		
+		  // Use a single source of truth parameter to save the path of the main data source.
+		  Source = Csv.Document(File.Contents(DataSource),[Delimiter=",", Columns=68, Encoding=65001, QuoteStyle=QuoteStyle.None]), 
+		
+		  PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		
+		  // Explicit data type transformation is mandatory to prevent the engine from amending the data types per each refresh cycle. 
+		  ChangedType = Table.TransformColumnTypes(
+		    PromotedHeaders, 
+		    {
+		      {"resource_state", Int64.Type}, 
+		      {"name", type text}, 
+		      {"total_elevation_gain", type number}, 
+		      {"type", type text}, 
+		      {"sport_type", type text}, 
+		      {"workout_type", type text}, 
+		      {"id", Int64.Type}, 
+		      {"start_date", type datetime}, 
+		      {"start_date_local", type datetime}, 
+		      {"timezone", type text}, 
+		      {"utc_offset", Int64.Type}, 
+		      {"location_city", type text}, 
+		      {"location_state", type text}, 
+		      {"location_country", type text}, 
+		      {"achievement_count", Int64.Type}, 
+		      {"kudos_count", Int64.Type}, 
+		      {"comment_count", Int64.Type}, 
+		      {"athlete_count", Int64.Type}, 
+		      {"photo_count", Int64.Type}, 
+		      {"trainer", type logical}, 
+		      {"commute", type logical}, 
+		      {"manual", type logical}, 
+		      {"private", type logical}, 
+		      {"visibility", type text}, 
+		      {"flagged", type logical}, 
+		      {"gear_id", type text}, 
+		      {"has_heartrate", type logical}, 
+		      {"average_heartrate", type number}, 
+		      {"max_heartrate", Int64.Type}, 
+		      {"heartrate_opt_out", type logical}, 
+		      {"display_hide_heartrate_option", type logical}, 
+		      {"elev_high", type number}, 
+		      {"elev_low", type number}, 
+		      {"upload_id", Int64.Type}, 
+		      {"upload_id_str", Int64.Type}, 
+		      {"external_id", type text}, 
+		      {"from_accepted_tag", type logical}, 
+		      {"pr_count", Int64.Type}, 
+		      {"total_photo_count", Int64.Type}, 
+		      {"has_kudoed", type logical}, 
+		      {"suffer_score", Int64.Type}, 
+		      {"average_cadence", type number}, 
+		      {"device_name", type text}, 
+		      {"athlete_id", Int64.Type}, 
+		      {"has_route", type logical}, 
+		      {"start_lat", type number}, 
+		      {"start_lng", type number}, 
+		      {"end_lat", type number}, 
+		      {"end_lng", type number}, 
+		      {"distance_km", type number}, 
+		      {"moving_time_min", type number}, 
+		      {"elapsed_time_min", type number}, 
+		      {"average_speed_kmh", type number}, 
+		      {"max_speed_kmh", type number}, 
+		      {"date", type date}, 
+		      {"year", Int64.Type}, 
+		      {"month", Int64.Type}, 
+		      {"month_name", type text}, 
+		      {"day_of_week", Int64.Type}, 
+		      {"day_name", type text}, 
+		      {"hour_of_day", Int64.Type}, 
+		      {"week_of_year", Int64.Type}, 
+		      {"is_weekend", type logical}, 
+		      {"time_of_day", type text}, 
+		      {"pace_min_per_km", type number}, 
+		      {"is_outdoor", type logical}, 
+		      {"distance_bucket", type text}, 
+		      {"hr_zone", type text}
+		    }
+		  )
+		in
+		    ChangedType
+		```
+	lineageTag: 6cff09e1-4ef0-4262-9798-d21b5aa32184
+	queryGroup: 'Staging Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

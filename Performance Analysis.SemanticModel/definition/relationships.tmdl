@@ -1,20 +1,20 @@
-relationship AutoDetected_cbcd1df4-b898-49a4-be73-dda91a66e65a
+relationship Fact_to_DimDate
 	fromColumn: FactActivities.date_key
 	toColumn: DimDate.DateKey
 
-relationship AutoDetected_f41e730d-64c8-4e40-a7e4-162377843568
+relationship Fact_to_DimHRZone
 	fromColumn: FactActivities.hr_zone_key
 	toColumn: DimHRZone.hr_zone_key
 
-relationship AutoDetected_5a2fd05e-f2c8-490b-8d49-dd9dc465169f
+relationship Fact_to_DimAthlete
 	fromColumn: FactActivities.athlete_key
 	toColumn: DimAthlete.athlete_key
 
-relationship AutoDetected_94b64104-7793-421e-afd9-de7214425e9f
+relationship Fact_to_DimActivityType
 	fromColumn: FactActivities.activity_type_key
 	toColumn: DimActivityType.activity_type_key
 
-relationship AutoDetected_4a1b0006-4b55-458e-9910-971437056d55
+relationship Fact_to_DimGeography
 	fromColumn: FactActivities.geography_key
 	toColumn: DimGeography.geography_key
 

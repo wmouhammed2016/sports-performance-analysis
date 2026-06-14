@@ -45,7 +45,6 @@ ref table DimActivityType
 ref table DimGeography
 ref table FactActivities
 ref table _Measures
-ref table StravaActivities
 
 ref cultureInfo en-US
 

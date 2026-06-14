@@ -35,7 +35,7 @@ table _Measures
 
 	/// Total moving time in minutes.
 	measure 'Total Moving Time (min)' = SUM( FactActivities[moving_time_min] )
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 8b4e2ba7-7b3a-479c-8f45-9de372dc978b
 
@@ -59,13 +59,13 @@ table _Measures
 
 	/// Average moving time per session in minutes.
 	measure 'Avg Moving Time (min)' = AVERAGE( FactActivities[moving_time_min] )
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P2 · Activity Detail
 		lineageTag: 88a634df-491a-48c7-ae63-bebd246ea2aa
 
 	/// Average elevation gain per session.
 	measure 'Avg Elevation Gain (m)' = AVERAGE( FactActivities[total_elevation_gain] )
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P2 · Activity Detail
 		lineageTag: e5821e50-fc18-4bef-a071-ce376ebc012b
 
@@ -75,7 +75,7 @@ table _Measures
 			    FILTER( FactActivities, NOT ISBLANK( FactActivities[average_heartrate] ) ),
 			    FactActivities[average_heartrate]
 			)
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 32ffd847-73be-42d6-b6ec-f43621bca298
 
@@ -111,7 +111,7 @@ table _Measures
 			    FILTER( FactActivities, NOT ISBLANK( FactActivities[suffer_score] ) ),
 			    FactActivities[suffer_score]
 			)
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P2 · Activity Detail
 		lineageTag: e197303d-c29d-4dbf-bed1-333f2160f119
 
@@ -214,7 +214,7 @@ table _Measures
 
 	/// Constant 300 km reference line for the cumulative distance area chart.
 	measure 'Target Distance 300km' = 300
-		formatString: #,0
+		formatString: #,0.0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 2a06e3a0-26a0-4fe6-b85b-961b34b740bd
 
@@ -343,13 +343,13 @@ table _Measures
 			    [Avg Heart Rate],
 			    DATEADD( DimDate[Date], -1, MONTH )
 			)
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 2c7b1726-a686-462e-a4c5-54d0a6f8b69b
 
 	/// Month-over-month HR delta in bpm. Negative = lower avg HR = cardiac improvement. Apply inverted colour rule: negative = green.
 	measure 'MoM HR Δ (bpm)' = [Avg Heart Rate] - [Prev Month Avg HR]
-		formatString: +#,0.0;-#,0.0;0.0
+		formatString: #,0
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 70c8ef64-6217-421d-a341-4c957325559b
 
@@ -366,7 +366,7 @@ table _Measures
 			        SUMX( HRSessions, FactActivities[average_heartrate] * FactActivities[moving_time_min] ),
 			        SUMX( HRSessions, FactActivities[distance_km] )
 			    )
-		formatString: #,0.0
+		formatString: #,0.00
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 7167407c-65ee-4580-8c35-170b08f81c03
 
@@ -377,7 +377,7 @@ table _Measures
 			    ALL( DimDate ),
 			    DimDate[WeekOfYear] = 16
 			)
-		formatString: #,0.0
+		formatString: #,0.00
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 0573df8f-8f9e-4ccf-a213-c20f74bdd200
 
@@ -397,7 +397,7 @@ table _Measures
 			    [Cardiac Efficiency Index],
 			    DATESINPERIOD( DimDate[Date], MAX( DimDate[Date] ), -7, DAY )
 			)
-		formatString: #,0.0
+		formatString: #,0.00
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: ba0d4fab-89fc-49e1-a649-a4394b833160
 
@@ -407,7 +407,7 @@ table _Measures
 			    [Avg Heart Rate],
 			    DATESINPERIOD( DimDate[Date], MAX( DimDate[Date] ), -7, DAY )
 			)
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: bdb8ca3a-429a-44eb-9d61-12e81a61d1c2
 
@@ -433,13 +433,13 @@ table _Measures
 
 	/// Lower bound of the 57-58 spm cadence target band. Used as a constant reference line.
 	measure 'Cadence Target Low' = 57
-		formatString: #,0
+		formatString: #,0.0
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 5114aee2-82ce-4a2b-93b9-f462b9e03354
 
 	/// Upper bound of the 57-58 spm cadence target band.
 	measure 'Cadence Target High' = 58
-		formatString: #,0
+		formatString: #,0.0
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 8b9fcce2-e99f-45e6-99cf-71f4190af897
 
@@ -556,7 +556,7 @@ table _Measures
 			    FILTER( FactActivities, NOT ISBLANK( FactActivities[average_heartrate] ) ),
 			    FactActivities[average_heartrate]
 			)
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P2 · Activity Detail
 		lineageTag: 3480d365-1fb6-4fa7-8d45-2598fa05354a
 
@@ -592,7 +592,7 @@ table _Measures
 			    FILTER( FactActivities, NOT ISBLANK( FactActivities[average_heartrate] ) ),
 			    FactActivities[average_heartrate]
 			)
-		formatString: #,0.0
+		formatString: #,0
 		displayFolder: P3 · Cardiovascular Progress
 		lineageTag: 81b8beda-b1d0-4803-b641-b3db06a756ee
 
