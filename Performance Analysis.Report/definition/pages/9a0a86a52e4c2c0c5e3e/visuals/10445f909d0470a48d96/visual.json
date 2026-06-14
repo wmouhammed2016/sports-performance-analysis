@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "10445f909d0470a48d96",
+  "position": {
+    "x": 13.602550478214667,
+    "y": 12.242295430393199,
+    "z": 0,
+    "height": 455.68544102019132,
+    "width": 1135.8129649309246,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactActivities"
+                    }
+                  },
+                  "Property": "distance_km"
+                }
+              },
+              "queryRef": "Sum(FactActivities.distance_km)",
+              "nativeQueryRef": "distance_km",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Pace (min/km)"
+                }
+              },
+              "queryRef": "_Measures.Avg Pace (min/km)",
+              "nativeQueryRef": "Avg Pace (min/km)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "trend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "displayName": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Trend line 1'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

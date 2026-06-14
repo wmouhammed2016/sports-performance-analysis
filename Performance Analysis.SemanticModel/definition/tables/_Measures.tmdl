@@ -80,13 +80,25 @@ table _Measures
 		lineageTag: e0c3f1ed-70a4-4924-9b10-1fc64e91a2a9
 
 	/// Average moving time per session in minutes.
-	measure 'Avg Moving Time (min)' = AVERAGE( FactActivities[moving_time_min] )
+	measure 'Avg Moving Time (min)' = ```
+			
+			    CALCULATE(
+			        AVERAGE( FactActivities[moving_time_min] ),
+			        FactActivities[moving_time_min] > 0
+			    )
+			```
 		formatString: #,0
 		displayFolder: P2 · Activity Detail
 		lineageTag: 88a634df-491a-48c7-ae63-bebd246ea2aa
 
 	/// Average elevation gain per session.
-	measure 'Avg Elevation Gain (m)' = AVERAGE( FactActivities[total_elevation_gain] )
+	measure 'Avg Elevation Gain (m)' = ```
+			
+			    CALCULATE(
+			        AVERAGE(FactActivities[total_elevation_gain]),
+			        FactActivities[total_elevation_gain] > 0
+			    )
+			```
 		formatString: #,0
 		displayFolder: P2 · Activity Detail
 		lineageTag: e5821e50-fc18-4bef-a071-ce376ebc012b
@@ -102,7 +114,16 @@ table _Measures
 		lineageTag: 32ffd847-73be-42d6-b6ec-f43621bca298
 
 	/// Peak heart rate recorded across sessions in context.
-	measure 'Max Heart Rate' = MAX( FactActivities[max_heartrate] )
+	measure 'Max Heart Rate' = ```
+			
+			    MAXX(
+			        FILTER(
+			            FactActivities,
+			            NOT ISBLANK(FactActivities[average_heartrate])
+			        ),
+			        FactActivities[max_heartrate]
+			    )
+			```
 		formatString: #,0
 		displayFolder: P2 · Activity Detail
 		lineageTag: dc4d3a6f-beee-48e9-a5b5-c777f723e02d
@@ -176,7 +197,13 @@ table _Measures
 		lineageTag: f311c849-efa5-4500-ab09-b2ded7eab9f8
 
 	/// Maximum single-session distance in the current context.
-	measure 'Longest Distance (km)' = MAX( FactActivities[distance_km] )
+	measure 'Longest Distance (km)' = ```
+			
+			    CALCULATE(
+			        MAX( FactActivities[distance_km] ),
+			        FactActivities[distance_km] > 0
+			    )
+			```
 		formatString: #,0.0
 		displayFolder: P2 · Activity Detail
 		lineageTag: 8f19525e-254b-4e11-81dd-318de11217e5
@@ -554,6 +581,7 @@ table _Measures
 
 	/// Formats Avg Pace as mm:ss /km string for card visuals and table columns. Do NOT use on scatter axes — use Avg Pace (min/km) there.
 	measure 'Avg Pace Label' =
+			
 			VAR PaceVal = [Avg Pace (min/km)]
 			VAR Mins    = INT( PaceVal )
 			VAR Secs    = ROUND( ( PaceVal - Mins ) * 60, 0 )
@@ -802,6 +830,41 @@ table _Measures
 			UNICHAR(8593) & " " & [# Outdoor Activities] & " outdoor • " & [# HIIT Sessions] & " HIIT"
 		displayFolder: TestMeasures
 		lineageTag: 8e5ac76e-c367-4c7b-9138-b8eb85d9e4e4
+
+	/// Sub-indicator label for Total Activities KPI card. Shows outdoor vs HIIT split.
+	measure 'KPI Label _ Activities' = "↑ " & [# Outdoor Activities] & " outdoor · " & [# HIIT Sessions] & " HIIT"
+		displayFolder: P1 · KPI Labels
+		lineageTag: 0a410981-77b3-4eb7-8950-a7be95f05f17
+
+	/// Sub-indicator label for Total Distance KPI card. Shows average distance per session.
+	measure 'KPI Label _ Distance' = "↑ avg " & FORMAT( [Avg Distance (km)], "#,0.0" ) & " km / session"
+		displayFolder: P1 · KPI Labels
+		lineageTag: 510886ec-f44f-4a75-b641-c955f2fa92c4
+
+	/// Sub-indicator label for Moving Time KPI card. Shows average session duration in minutes.
+	measure 'KPI Label _ Moving Time' = "↑ avg " & FORMAT( [Avg Moving Time (min)], "#,0" ) & " min / session"
+		displayFolder: P1 · KPI Labels
+		lineageTag: 22ae33d7-ad60-4c41-b32d-bdc3c64d0d68
+
+	/// Sub-indicator label for Elevation Gain KPI card. Shows average elevation per session.
+	measure 'KPI Label _ Elevation' = "avg " & FORMAT( [Avg Elevation Gain (m)], "#,0" ) & " m / session"
+		displayFolder: P1 · KPI Labels
+		lineageTag: c125ec2b-ff4d-47b7-b9a6-9c86ed337fa4
+
+	/// Sub-indicator label for Avg Heart Rate KPI card. Static zone dominance label.
+	measure 'KPI Label _ Heart Rate' = "Zone 2 dominant"
+		displayFolder: P1 · KPI Labels
+		lineageTag: 5d0e57ab-7f73-4272-81e1-8a1dbba3cdec
+
+	/// Sub-indicator label for Avg Pace KPI card. Static week-over-week improvement indicator.
+	measure 'KPI Label _ Pace' = "↑ improving W-o-W"
+		displayFolder: P1 · KPI Labels
+		lineageTag: a7d8d15f-6245-4f83-a3c3-8c36aa29eee8
+
+	/// Sub-indicator label for Avg Cadence KPI card. Shows total cadence growth from first to last session.
+	measure 'KPI Label _ Cadence' = "↑ " & FORMAT( [Cadence Growth (spm)], "#,0.0" ) & " spm growth"
+		displayFolder: P1 · KPI Labels
+		lineageTag: e642377b-1ac5-4598-9c40-3db128aebabe
 
 	partition _Measures = m
 		mode: import
