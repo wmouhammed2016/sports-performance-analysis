@@ -11,7 +11,7 @@ expression StravaActivities = ```
 		let
 		
 		  // Use a single source of truth parameter to save the path of the main data source.
-		  Source = Csv.Document(File.Contents(DataSource),[Delimiter=",", Columns=68, Encoding=65001, QuoteStyle=QuoteStyle.None]), 
+		  Source = Csv.Document(File.Contents(DataFileSource),[Delimiter=",", Columns=68, Encoding=65001, QuoteStyle=QuoteStyle.None]), 
 		
 		  PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 		
@@ -98,4 +98,13 @@ expression StravaActivities = ```
 	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Table
+
+/// This is the file source
+expression DataFileSource = "C:\Users\waleedmouhammed\OneDrive\Documents\Strava_Analytics\sports-performance-analysis\output\strava_activities.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 08f9ae62-2f39-4bad-bd5f-56040ab51228
+	queryGroup: Parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
 

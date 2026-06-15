@@ -1,0 +1,5 @@
+EVALUATE
+	FILTER(
+		FactActivities,
+		NOT ISBLANK(FactActivities[pace_min_per_km])
+	)

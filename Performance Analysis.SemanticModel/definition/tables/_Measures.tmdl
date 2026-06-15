@@ -2,7 +2,12 @@ table _Measures
 	lineageTag: 61cae5f7-e73f-4e07-8ed1-06fa52ee1eae
 
 	/// Total number of activity sessions in the current filter context.
-	measure '# Activities' = CALCULATE(COUNTROWS( FactActivities), FactActivities[average_heartrate] > 0)
+	measure '# Activities' =
+			
+			CALCULATE (
+			    COUNTROWS ( FactActivities ),
+			    FactActivities[average_heartrate] > 0
+			)
 		formatString: #,0
 		displayFolder: P1 · Bird's Eye View
 		lineageTag: 7a3e832f-a949-4645-8890-a0b3472cb15e
@@ -242,7 +247,7 @@ table _Measures
 			            FILTER(
 			                ALL( DimDate ),
 			                DimDate[Date] <= CurrentDate
-			                    && DimDate[IsInFactRange] = TRUE()
+			                    // && DimDate[IsInFactRange] = TRUE()
 			            )
 			        )
 			    )
@@ -866,6 +871,36 @@ table _Measures
 	measure 'KPI Label _ Cadence' = "↑ " & FORMAT( [Cadence Growth (spm)], "#,0.0" ) & " spm growth"
 		displayFolder: P1 · KPI Labels
 		lineageTag: e642377b-1ac5-4598-9c40-3db128aebabe
+
+	measure 'Total Distance Test' = ```
+			
+			    SUM(
+			        FactActivities[distance_km]
+			    )
+			```
+		displayFolder: TestMeasures
+		lineageTag: bd38e717-a826-4032-84e2-3b05858a2914
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cum Dist Test' =
+			CALCULATE(
+			            [Total Distance (km)],
+			            FILTER(
+			                ALL( DimDate ),
+			                DimDate[Date] <= MAX(DimDate[Date])
+			                    // && DimDate[IsInFactRange] = TRUE()
+			            )
+			        )
+		displayFolder: TestMeasures
+		lineageTag: 58a67d2d-498c-4a35-9577-45f3bf876ece
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Target Dist Test' = 400
+		formatString: 0
+		displayFolder: TestMeasures
+		lineageTag: d5d922bf-77ce-43bd-b1b9-a60a60582d7a
 
 	partition _Measures = m
 		mode: import

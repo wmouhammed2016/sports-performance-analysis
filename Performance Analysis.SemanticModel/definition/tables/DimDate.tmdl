@@ -28,7 +28,7 @@ table DimDate
 		dataType: int64
 		formatString: 0
 		lineageTag: 01281357-f6fd-432c-9a1e-13281831d9c0
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Year
 
 		annotation SummarizationSetBy = Automatic
@@ -37,7 +37,7 @@ table DimDate
 		dataType: int64
 		formatString: 0
 		lineageTag: e866edcc-0672-4624-860b-16f15a5ffb36
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: QuarterNumber
 
 		annotation SummarizationSetBy = Automatic
@@ -57,7 +57,7 @@ table DimDate
 		dataType: int64
 		formatString: 0
 		lineageTag: cf374d0e-3a49-453b-a755-2beabc1e71dc
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: MonthNumber
 
 		annotation SummarizationSetBy = Automatic
@@ -96,7 +96,7 @@ table DimDate
 		dataType: int64
 		formatString: 0
 		lineageTag: 7be3b2fa-9413-4ec7-888d-fb54ef583d01
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: WeekOfYear
 
 		annotation SummarizationSetBy = Automatic
@@ -113,7 +113,7 @@ table DimDate
 		dataType: int64
 		formatString: 0
 		lineageTag: 3b5dd2e3-1802-44ea-a1e8-085f2e8f2b43
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: DayOfMonth
 
 		annotation SummarizationSetBy = Automatic
@@ -122,7 +122,7 @@ table DimDate
 		dataType: int64
 		formatString: 0
 		lineageTag: 0cd23596-127c-4f72-9590-9e2f33d79682
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: DayOfWeekNumber
 
 		annotation SummarizationSetBy = Automatic
@@ -262,13 +262,13 @@ table DimDate
 				    each Date.DayOfWeek([Date], Day.Monday) >= 5, 
 				    type logical
 				  ), 
-				  // ── 10. Flag: is this date within the actual fact range? ───────────────────
 				  WithInFact = Table.AddColumn(
 				    WithIsWeekend, 
 				    "IsInFactRange", 
 				    each [Date] >= RawMin and [Date] <= RawMax, 
 				    type logical
-				  ), 
+				  )// ── 10. Flag: is this date within the actual fact range? ───────────────────
+				  , 
 				  // ── 11. Final column order ─────────────────────────────────────────────────
 				  Reordered = Table.ReorderColumns(
 				    WithInFact, 

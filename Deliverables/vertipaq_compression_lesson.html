@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VertiPaq Compression Engine — Interactive Lesson</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-base: #0d1117;
+    --bg-card: #161b22;
+    --bg-card-2: #1c2333;
+    --bg-input: #0d1117;
+    --border: #30363d;
+    --border-active: #58a6ff;
+
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-dim: #484f58;
+
+    --ve-color: #58a6ff;
+    --ve-glow: rgba(88,166,255,0.15);
+    --rle-color: #3fb950;
+    --rle-glow: rgba(63,185,80,0.15);
+    --de-color: #d2a8ff;
+    --de-glow: rgba(210,168,255,0.15);
+    --bp-color: #ffa657;
+    --bp-glow: rgba(255,166,87,0.15);
+
+    --accent-gold: #f0c040;
+    --danger: #f85149;
+    --success: #3fb950;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 32px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(88,166,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ve-color);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .header-eyebrow::before, .header-eyebrow::after {
+    content: '';
+    height: 1px;
+    width: 48px;
+    background: linear-gradient(90deg, transparent, var(--ve-color));
+  }
+  .header-eyebrow::after { background: linear-gradient(90deg, var(--ve-color), transparent); }
+
+  h1 {
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e6edf3 0%, #8b949e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* ── Nav pills ── */
+  .nav-bar {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 20px 32px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-base);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding-bottom: 0;
+  }
+  .nav-pill {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: var(--transition);
+    position: relative;
+    bottom: -1px;
+  }
+  .nav-pill:hover { color: var(--text-primary); }
+  .nav-pill.active {
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border-color: var(--border);
+    border-bottom-color: var(--bg-card);
+  }
+  .nav-pill[data-tab="ve"].active { color: var(--ve-color); border-top-color: var(--ve-color); }
+  .nav-pill[data-tab="rle"].active { color: var(--rle-color); border-top-color: var(--rle-color); }
+  .nav-pill[data-tab="de"].active { color: var(--de-color); border-top-color: var(--de-color); }
+  .nav-pill[data-tab="bp"].active { color: var(--bp-color); border-top-color: var(--bp-color); }
+  .nav-pill[data-tab="sim"].active { color: var(--accent-gold); border-top-color: var(--accent-gold); }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+
+  /* ── Tabs ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Technique card ── */
+  .technique-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .technique-badge {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .badge-ve { background: var(--ve-glow); color: var(--ve-color); border: 1px solid rgba(88,166,255,0.3); }
+  .badge-rle { background: var(--rle-glow); color: var(--rle-color); border: 1px solid rgba(63,185,80,0.3); }
+  .badge-de { background: var(--de-glow); color: var(--de-color); border: 1px solid rgba(210,168,255,0.3); }
+  .badge-bp { background: var(--bp-glow); color: var(--bp-color); border: 1px solid rgba(255,166,87,0.3); }
+
+  .technique-title h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .technique-title p {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  .section-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .prose { color: var(--text-secondary); font-size: 14px; line-height: 1.75; }
+  .prose strong { color: var(--text-primary); font-weight: 600; }
+
+  /* ── Visual demo ── */
+  .demo-area {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    overflow-x: auto;
+  }
+  .demo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .demo-label {
+    color: var(--text-dim);
+    font-size: 11px;
+    width: 80px;
+    flex-shrink: 0;
+  }
+  .demo-arrow { color: var(--text-dim); flex-shrink: 0; }
+
+  .token {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px;
+    transition: var(--transition);
+  }
+  .token-walk { background: rgba(88,166,255,0.15); color: var(--ve-color); border: 1px solid rgba(88,166,255,0.25); }
+  .token-hiit { background: rgba(248,81,73,0.12); color: #f85149; border: 1px solid rgba(248,81,73,0.25); }
+  .token-run  { background: rgba(63,185,80,0.12); color: var(--rle-color); border: 1px solid rgba(63,185,80,0.25); }
+  .token-idx  { background: rgba(210,168,255,0.1); color: var(--de-color); border: 1px solid rgba(210,168,255,0.2); }
+  .token-rle  { background: rgba(255,166,87,0.1); color: var(--bp-color); border: 1px solid rgba(255,166,87,0.2); }
+  .token-bit  { background: rgba(255,255,255,0.05); color: #e6edf3; border: 1px solid rgba(255,255,255,0.1); font-size: 11px; }
+
+  .dict-table {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: 6px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 12px;
+    width: fit-content;
+    margin: 12px 0;
+  }
+  .dict-head { color: var(--text-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .dict-key { color: var(--de-color); }
+  .dict-val { color: var(--text-primary); }
+  .dict-bits { color: var(--bp-color); }
+
+  /* ── Stat pills row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .stat-pill .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-pill .label { font-size: 11px; color: var(--text-secondary); }
+  .color-ve { color: var(--ve-color); }
+  .color-rle { color: var(--rle-color); }
+  .color-de { color: var(--de-color); }
+  .color-bp { color: var(--bp-color); }
+  .color-gold { color: var(--accent-gold); }
+
+  /* ── Best-fit table ── */
+  .fit-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .fit-table th {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fit-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+  .fit-table tr:last-child td { border-bottom: none; }
+  .fit-table .good { color: var(--success); font-weight: 600; }
+  .fit-table .bad  { color: var(--danger); font-weight: 600; }
+  .fit-table .mid  { color: var(--accent-gold); font-weight: 600; }
+  .fit-table .name-col { color: var(--text-primary); font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+  .saving-bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .saving-bar { height: 6px; border-radius: 3px; min-width: 4px; transition: width 0.5s ease; }
+  .saving-pct { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+  /* ── Simulator ── */
+  .sim-header {
+    text-align: center;
+    padding: 32px 24px 24px;
+    margin-bottom: 28px;
+    background: linear-gradient(135deg, rgba(240,192,64,0.06) 0%, transparent 60%);
+    border: 1px solid rgba(240,192,64,0.15);
+    border-radius: var(--radius);
+  }
+  .sim-header h2 { font-size: 20px; font-weight: 700; color: var(--accent-gold); margin-bottom: 6px; }
+  .sim-header p { color: var(--text-secondary); font-size: 13px; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 640px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .input-group label span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-gold);
+    font-weight: 700;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    cursor: pointer;
+    border: 2px solid var(--bg-base);
+    box-shadow: 0 0 8px rgba(240,192,64,0.4);
+    transition: var(--transition);
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  select {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    cursor: pointer;
+    transition: var(--transition);
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b949e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  select:focus { border-color: var(--accent-gold); }
+
+  /* ── Results panel ── */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 500px) { .results-grid { grid-template-columns: 1fr; } }
+
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color var(--transition);
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .result-card.card-ve::before { background: var(--ve-color); }
+  .result-card.card-rle::before { background: var(--rle-color); }
+  .result-card.card-de::before { background: var(--de-color); }
+  .result-card.card-bp::before { background: var(--bp-color); }
+  .result-card .rc-label { font-size: 11px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .result-card .rc-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .result-card .rc-sub { font-size: 12px; color: var(--text-secondary); }
+
+  .memory-bar-track {
+    height: 28px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .memory-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    min-width: 2px;
+    white-space: nowrap;
+  }
+
+  .summary-box {
+    background: linear-gradient(135deg, rgba(240,192,64,0.06) 0%, rgba(240,192,64,0.02) 100%);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .summary-box h3 { color: var(--accent-gold); font-size: 14px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .summary-line { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+  .summary-line:last-child { border-bottom: none; }
+  .summary-line .s-label { color: var(--text-secondary); }
+  .summary-line .s-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+
+  .insight-box {
+    background: var(--bg-card-2);
+    border-left: 3px solid var(--accent-gold);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .insight-box strong { color: var(--accent-gold); }
+
+  /* ── Scenario presets ── */
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .preset-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: 'Inter', sans-serif;
+  }
+  .preset-btn:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+  .preset-btn.active { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(240,192,64,0.07); }
+
+  /* ── RLE visualizer ── */
+  .rle-vis { display: flex; gap: 4px; flex-wrap: wrap; margin: 12px 0; }
+  .rle-block {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .rle-cell {
+    width: 28px; height: 28px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    transition: var(--transition);
+  }
+  .rle-count { font-size: 9px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── Bit packing visual ── */
+  .bit-word {
+    display: flex; flex-wrap: wrap; gap: 2px; margin: 8px 0;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  }
+  .bit-group {
+    display: flex; gap: 1px;
+    padding: 3px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .bit-cell {
+    width: 18px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .bit-on { background: rgba(255,166,87,0.25); color: var(--bp-color); }
+  .bit-off { background: rgba(255,255,255,0.04); color: var(--text-dim); }
+  .bit-pad { background: rgba(255,255,255,0.02); color: var(--text-dim); opacity: 0.3; }
+
+  /* ── All techniques comparison ── */
+  .comparison-section { margin-top: 40px; }
+  .comp-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .comp-sub { color: var(--text-secondary); font-size: 13px; margin-bottom: 20px; }
+  .comp-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 70px 80px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+  }
+  .comp-row.comp-head {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--text-dim); padding-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-name { font-weight: 600; font-size: 13px; }
+  .comp-bar-track { height: 10px; background: var(--bg-input); border-radius: 5px; overflow: hidden; }
+  .comp-bar-fill { height: 100%; border-radius: 5px; transition: width 0.6s ease; }
+  .comp-pct { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; text-align: right; }
+  .comp-savings { font-size: 12px; color: var(--text-secondary); }
+
+  /* ── Tooltip ── */
+  .tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: rgba(139,148,158,0.15);
+    color: var(--text-dim);
+    font-size: 10px;
+    cursor: help;
+    position: relative;
+    font-style: normal;
+  }
+
+  .key-principle {
+    background: linear-gradient(135deg, rgba(88,166,255,0.06), rgba(210,168,255,0.04));
+    border: 1px solid rgba(88,166,255,0.15);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-top: 32px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .key-principle strong { color: var(--text-primary); }
+  .key-principle .kp-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ve-color); font-family: 'JetBrains Mono', monospace; margin-bottom: 10px; }
+
+  code {
+    background: rgba(139,148,158,0.1);
+    border: 1px solid rgba(139,148,158,0.15);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--de-color);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Power BI · Analysis Services · Power Pivot</div>
+  <h1>VertiPaq Compression Engine</h1>
+  <p class="header-subtitle">An interactive breakdown of the four compression techniques that make in-memory analytics fast and memory-efficient.</p>
+</header>
+
+<nav class="nav-bar">
+  <button class="nav-pill active" data-tab="ve">VE · Value Encoding</button>
+  <button class="nav-pill" data-tab="rle">RLE · Run-Length</button>
+  <button class="nav-pill" data-tab="de">DE · Dictionary</button>
+  <button class="nav-pill" data-tab="bp">BP · Bit Packing</button>
+  <button class="nav-pill" data-tab="sim">⚡ Live Simulator</button>
+</nav>
+
+<main>
+
+  <!-- ═══════════════ VE TAB ═══════════════ -->
+  <div class="tab-panel active" id="tab-ve">
+    <div class="technique-header">
+      <div class="technique-badge badge-ve">VE</div>
+      <div class="technique-title">
+        <h2 style="color:var(--ve-color)">Value Encoding</h2>
+        <p>The first pass — replace every unique value with a compact integer index</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill"><div class="value color-ve">70–95%</div><div class="label">Typical memory saving</div></div>
+      <div class="stat-pill"><div class="value color-ve">Low–Med</div><div class="label">Best cardinality</div></div>
+      <div class="stat-pill"><div class="value color-ve">Text · Date</div><div class="label">Best data types</div></div>
+      <div class="stat-pill"><div class="value color-ve">Pass 1</div><div class="label">Processing order</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">How it works</div>
+      <p class="prose">
+        VertiPaq scans every column and builds a <strong>dictionary</strong> — a sorted list of all unique values.
+        Each row no longer stores the actual value; instead it stores a tiny integer <strong>index</strong> pointing to
+        the dictionary entry. A 10-character string like <code>"Walk"</code> repeated a million times becomes an index
+        like <code>0</code> repeated a million times — a fraction of the original size.
+        The dictionary itself is stored once per column, not once per row.
+      </p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Step-by-step visualization</div>
+      <div class="demo-area">
+        <div class="demo-row">
+          <span class="demo-label">Raw column</span>
+          <span class="demo-arrow">→</span>
+          <span class="token token-walk">Walk</span>
+          <span class="token token-walk">Walk</span>
+          <span class="token token-hiit">HIIT</span>
+          <span class="token token-walk">Walk</span>
+          <span class="token token-run">Run</span>
+          <span class="token token-hiit">HIIT</span>
+          <span class="token token-walk">Walk</span>
+          <span class="token token-walk">Walk</span>
+        </div>
+        <div style="margin:14px 0 10px; color:var(--text-dim); font-size:11px;">STEP 1 — Build dictionary</div>
+        <div class="dict-table">
+          <span class="dict-head">Index</span><span class="dict-head">Value</span><span class="dict-head">Bits needed</span>
+          <span class="dict-key">0</span><span class="dict-val">HIIT</span><span class="dict-bits">2 bits</span>
+          <span class="dict-key">1</span><span class="dict-val">Run</span><span class="dict-bits">2 bits</span>
+          <span class="dict-key">2</span><span class="dict-val">Walk</span><span class="dict-bits">2 bits</span>
+        </div>
+        <div style="margin:14px 0 10px; color:var(--text-dim); font-size:11px;">STEP 2 — Replace values with indices</div>
+        <div class="demo-row">
+          <span class="demo-label">Stored as</span>
+          <span class="demo-arrow">→</span>
+          <span class="token token-idx">2</span>
+          <span class="token token-idx">2</span>
+          <span class="token token-idx">0</span>
+          <span class="token token-idx">2</span>
+          <span class="token token-idx">1</span>
+          <span class="token token-idx">0</span>
+          <span class="token token-idx">2</span>
+          <span class="token token-idx">2</span>
+        </div>
+        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:flex; gap:24px; font-size:12px;">
+          <div><span style="color:var(--text-dim)">Before: </span><span style="color:var(--danger); font-weight:700;">8 × ~4 bytes = 32 bytes</span></div>
+          <div><span style="color:var(--text-dim)">After: </span><span style="color:var(--success); font-weight:700;">8 × 2 bits + 12 byte dict = ~13 bytes</span></div>
+          <div><span style="color:var(--text-dim)">Saving: </span><span style="color:var(--ve-color); font-weight:700;">~59%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Best fit — data type &amp; cardinality</div>
+      <table class="fit-table">
+        <thead><tr><th>Scenario</th><th>Example column</th><th>Cardinality</th><th>VE saving</th></tr></thead>
+        <tbody>
+          <tr><td class="name-col">✅ Ideal</td><td>activity_type (Walk/HIIT/Run)</td><td class="good">3 unique</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:90px;background:var(--ve-color)"></div><span class="saving-pct color-ve">~90%</span></div></td></tr>
+          <tr><td class="name-col">✅ Ideal</td><td>hr_zone (Zone 1–5)</td><td class="good">5 unique</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:85px;background:var(--ve-color)"></div><span class="saving-pct color-ve">~85%</span></div></td></tr>
+          <tr><td class="name-col">✅ Good</td><td>city / country name</td><td class="mid">50–200 unique</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:70px;background:var(--ve-color)"></div><span class="saving-pct color-ve">~70%</span></div></td></tr>
+          <tr><td class="name-col">⚠ Moderate</td><td>date (daily granularity)</td><td class="mid">365 unique</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:50px;background:var(--accent-gold)"></div><span class="saving-pct color-gold">~50%</span></div></td></tr>
+          <tr><td class="name-col">❌ Poor</td><td>activity_id (unique per row)</td><td class="bad">1 per row</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:10px;background:var(--danger)"></div><span class="saving-pct" style="color:var(--danger)">~0%</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="key-principle">
+      <div class="kp-title">Design Principle</div>
+      VE fires first on every column regardless of data type. The performance gain comes from the ratio of <strong>total rows to unique values</strong>.
+      A column with 1,000,000 rows but only 5 unique values (like <code>hr_zone</code>) is dramatically more compressible
+      than one with 1,000,000 rows and 1,000,000 unique values (like <code>activity_id</code>).
+      This is why replacing repeated text values with integer foreign keys in a star schema isn't just a modeling pattern — it's a <strong>direct compression strategy</strong>.
+    </div>
+  </div>
+
+  <!-- ═══════════════ RLE TAB ═══════════════ -->
+  <div class="tab-panel" id="tab-rle">
+    <div class="technique-header">
+      <div class="technique-badge badge-rle">RLE</div>
+      <div class="technique-title">
+        <h2 style="color:var(--rle-color)">Run-Length Encoding</h2>
+        <p>The second pass — collapse consecutive repeated indices into (value, count) pairs</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill"><div class="value color-rle">50–90%</div><div class="label">Typical memory saving</div></div>
+      <div class="stat-pill"><div class="value color-rle">Very Low</div><div class="label">Best cardinality</div></div>
+      <div class="stat-pill"><div class="value color-rle">Sorted data</div><div class="label">Best condition</div></div>
+      <div class="stat-pill"><div class="value color-rle">Pass 2</div><div class="label">Processing order</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">How it works</div>
+      <p class="prose">
+        After Value Encoding produces a stream of integer indices, RLE scans for <strong>consecutive repetitions</strong>
+        and collapses them into a <code>(value, count)</code> pair. Instead of storing 100,000 rows of index <code>2</code>
+        (Walk), it stores a single entry: <code>(2, 100000)</code>.
+        <br><br>
+        The critical insight: VertiPaq <strong>sorts columns internally</strong> within each 1-million-row data segment
+        before compression — to maximize run lengths. This is why a <code>hr_zone</code> column with values randomly
+        interleaved still achieves excellent RLE compression: VertiPaq reorders the data so all Zone 2 rows cluster
+        together, then compresses the run.
+      </p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Interactive — sort &amp; compress</div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">
+          Unsorted sequence (after VE — indices 0=HIIT, 1=Run, 2=Walk):
+        </div>
+        <div class="rle-vis" id="rle-unsorted"></div>
+      </div>
+
+      <button id="rle-sort-btn" style="background:var(--rle-glow);border:1px solid rgba(63,185,80,0.3);color:var(--rle-color);padding:8px 18px;border-radius:var(--radius-sm);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;transition:var(--transition);margin-bottom:16px;">
+        ▶ Apply VertiPaq Sort + RLE
+      </button>
+
+      <div id="rle-result" style="display:none;">
+        <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">
+          Sorted then RLE-encoded — each block is one <code>(value, count)</code> pair:
+        </div>
+        <div class="rle-vis" id="rle-sorted"></div>
+        <div style="margin-top:14px; padding:12px 16px; background:var(--bg-input); border-radius:var(--radius-sm); font-family:'JetBrains Mono',monospace; font-size:12px; display:flex; gap:24px; flex-wrap:wrap;">
+          <div><span style="color:var(--text-dim)">Before RLE: </span><span style="color:var(--danger); font-weight:700;">20 index values stored</span></div>
+          <div><span style="color:var(--text-dim)">After RLE: </span><span style="color:var(--success); font-weight:700;">3 (value, count) pairs</span></div>
+          <div><span style="color:var(--text-dim)">Saving: </span><span style="color:var(--rle-color); font-weight:700;">85%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Best fit — data type &amp; cardinality</div>
+      <table class="fit-table">
+        <thead><tr><th>Scenario</th><th>Example column</th><th>Sort clusters?</th><th>RLE saving</th></tr></thead>
+        <tbody>
+          <tr><td class="name-col">✅ Ideal</td><td>is_outdoor (boolean)</td><td class="good">2 runs after sort</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:90px;background:var(--rle-color)"></div><span class="saving-pct color-rle">~90%</span></div></td></tr>
+          <tr><td class="name-col">✅ Ideal</td><td>hr_zone (5 zones)</td><td class="good">5 runs after sort</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:85px;background:var(--rle-color)"></div><span class="saving-pct color-rle">~85%</span></div></td></tr>
+          <tr><td class="name-col">✅ Good</td><td>year (2022, 2023, 2024)</td><td class="good">3 long runs</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:75px;background:var(--rle-color)"></div><span class="saving-pct color-rle">~75%</span></div></td></tr>
+          <tr><td class="name-col">⚠ Moderate</td><td>month (1–12, uniform)</td><td class="mid">12 equal runs</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:45px;background:var(--accent-gold)"></div><span class="saving-pct color-gold">~45%</span></div></td></tr>
+          <tr><td class="name-col">❌ Poor</td><td>avg_heartrate (many decimals)</td><td class="bad">No meaningful runs</td><td><div class="saving-bar-wrap"><div class="saving-bar" style="width:8px;background:var(--danger)"></div><span class="saving-pct" style="color:var(--danger)">~5%</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="key-principle">
+      <div class="kp-title">Design Principle</div>
+      RLE is the technique most sensitive to the <strong>sort order of your data before load</strong>.
+      If you load activity data sorted by date, then within each date by activity type, the sort VertiPaq applies
+      internally doesn't have to work as hard — longer natural runs already exist.
+      Pre-sorting on your most-filtered, lowest-cardinality columns (like <code>hr_zone</code> or <code>activity_type</code>)
+      before import can provide a measurable query performance boost beyond what VertiPaq achieves automatically.
+    </div>
+  </div>
+
+  <!-- ═══════════════ DE TAB ═══════════════ -->
+  <div class="tab-panel" id="tab-de">
+    <div class="technique-header">
+      <div class="technique-badge badge-de">DE</div>
+      <div class="technique-title">
+        <h2 style="color:var(--de-color)">Dictionary Encoding</h2>
+        <p>Minimum-bit storage — encode each index using only as many bits as cardinality demands</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill"><div class="value color-de">30–70%</div><div class="label">Typical memory saving</div></div>
+      <div class="stat-pill"><div class="value color-de">Low → Med</div><div class="label">Best cardinality</div></div>
+      <div class="stat-pill"><div class="value color-de">All types</div><div class="label">Applies to</div></div>
+      <div class="stat-pill"><div class="value color-de">Log₂(n)</div><div class="label">Bits formula</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">How it works</div>
+      <p class="prose">
+        Once VE builds the dictionary of unique values, VertiPaq determines the <strong>minimum number of bits</strong>
+        needed to represent every possible index. This is <code>⌈log₂(unique values)⌉</code> bits.
+        A column with 4 unique values needs only 2 bits per index (2² = 4). A column with 256 unique values needs 8 bits.
+        A column with 1,000 unique values needs 10 bits (2¹⁰ = 1,024 ≥ 1,000).
+        <br><br>
+        This is why <strong>cardinality is the single most important factor</strong> in VertiPaq memory usage.
+        Every time you double the unique values in a column, you add only 1 bit per row — but reducing cardinality
+        (e.g., bucketing continuous values) cuts bits far more dramatically.
+      </p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Bits-per-index calculator — slide to explore</div>
+
+      <div style="margin-bottom:20px;">
+        <div class="input-group">
+          <label>Unique values (cardinality) <span id="de-card-display">10</span></label>
+          <input type="range" id="de-cardinality" min="1" max="1000" value="10">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px;">
+        <div class="stat-pill">
+          <div class="value color-de" id="de-bits">4</div>
+          <div class="label">Bits per index</div>
+        </div>
+        <div class="stat-pill">
+          <div class="value" id="de-vs-naive" style="color:var(--text-primary)">4 bytes</div>
+          <div class="label">Naïve storage / row</div>
+        </div>
+        <div class="stat-pill">
+          <div class="value color-rle" id="de-saving">87.5%</div>
+          <div class="label">Bit-packing saving</div>
+        </div>
+      </div>
+
+      <div class="demo-area" style="padding:16px;">
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">Dictionary at current cardinality:</div>
+        <div id="de-dict-vis"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Cardinality vs bit cost — why bucketing matters</div>
+      <table class="fit-table">
+        <thead><tr><th>Unique values</th><th>Bits needed</th><th>vs 32-bit int</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td class="name-col">2</td><td class="good">1 bit</td><td class="good">97% less</td><td>Boolean flag</td></tr>
+          <tr><td class="name-col">4</td><td class="good">2 bits</td><td class="good">94% less</td><td>Quarters (Q1–Q4)</td></tr>
+          <tr><td class="name-col">8</td><td class="good">3 bits</td><td class="good">91% less</td><td>Days of week</td></tr>
+          <tr><td class="name-col">32</td><td class="mid">5 bits</td><td class="mid">84% less</td><td>Month + segment</td></tr>
+          <tr><td class="name-col">256</td><td class="mid">8 bits</td><td class="mid">75% less</td><td>Country codes</td></tr>
+          <tr><td class="name-col">65,536</td><td class="bad">16 bits</td><td class="bad">50% less</td><td>Postal codes</td></tr>
+          <tr><td class="name-col">1,000,000+</td><td class="bad">20 bits</td><td class="bad">38% less</td><td>Unique IDs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="key-principle">
+      <div class="kp-title">Design Principle — The Bucketing Strategy</div>
+      Continuous numeric columns like <code>average_heartrate</code> (e.g., 127.4, 131.8, 142.0…) have very high cardinality.
+      Creating a derived column like <code>hr_bucket</code> with values "Low / Medium / High / Very High" reduces cardinality
+      from potentially thousands of unique values to 4 — cutting bits per row from ~12 to 2.
+      <strong>Every bucketed, rounded, or categorized column you add is a compression win on top of an analytical win.</strong>
+    </div>
+  </div>
+
+  <!-- ═══════════════ BP TAB ═══════════════ -->
+  <div class="tab-panel" id="tab-bp">
+    <div class="technique-header">
+      <div class="technique-badge badge-bp">BP</div>
+      <div class="technique-title">
+        <h2 style="color:var(--bp-color)">Bit Packing</h2>
+        <p>The final pass — pack multiple small indices into a single 64-bit CPU word</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill"><div class="value color-bp">20–60%</div><div class="label">Additional saving</div></div>
+      <div class="stat-pill"><div class="value color-bp">All columns</div><div class="label">Always applied</div></div>
+      <div class="stat-pill"><div class="value color-bp">64-bit</div><div class="label">CPU word size</div></div>
+      <div class="stat-pill"><div class="value color-bp">Pass 4</div><div class="label">Processing order</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">How it works</div>
+      <p class="prose">
+        Once Dictionary Encoding determines that each index needs, say, 3 bits, VertiPaq doesn't waste a full byte (8 bits)
+        or integer (32 bits) per value. Instead, it <strong>packs multiple indices consecutively into a single 64-bit integer</strong>.
+        If each value is 3 bits, a single 64-bit word can hold 21 values (64 ÷ 3 = 21, with 1 bit unused as padding).
+        <br><br>
+        This is automatically applied to every column — it's the hardware-level efficiency layer that makes VertiPaq
+        queries CPU-cache-friendly. The engine reads one 64-bit word from memory and unpacks 21 values at once using
+        bitwise operations — far faster than reading 21 separate bytes.
+      </p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Visual — 64-bit word packing (3 bits per value)</div>
+
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+        Each colored group = one 3-bit value packed inside a 64-bit integer. 21 values fit, 1 bit is padding.
+      </div>
+      <div class="bit-word" id="bp-word-vis"></div>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:12px;">
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:2px;background:rgba(255,166,87,0.25);border:1px solid rgba(255,166,87,0.3)"></div><span style="color:var(--text-secondary)">Active bit (value bit)</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:2px;background:rgba(255,255,255,0.04)"></div><span style="color:var(--text-secondary)">Zero bit</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:2px;background:rgba(255,255,255,0.02);opacity:0.4"></div><span style="color:var(--text-secondary)">Padding bit</span></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Packing efficiency vs bit width</div>
+
+      <div style="margin-bottom:14px;">
+        <div class="input-group">
+          <label>Bits per value <span id="bp-bits-display">3</span></label>
+          <input type="range" id="bp-bits-slider" min="1" max="32" value="3">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px;">
+        <div class="stat-pill">
+          <div class="value color-bp" id="bp-vals-per-word">21</div>
+          <div class="label">Values per 64-bit word</div>
+        </div>
+        <div class="stat-pill">
+          <div class="value color-bp" id="bp-padding">1</div>
+          <div class="label">Padding bits wasted</div>
+        </div>
+        <div class="stat-pill">
+          <div class="value color-rle" id="bp-efficiency">98.4%</div>
+          <div class="label">Word utilisation</div>
+        </div>
+      </div>
+
+      <div class="demo-area" style="padding:14px;">
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:8px;">PACKING: vs naïve byte-aligned storage</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px;">
+          <div>
+            <div style="color:var(--text-dim);font-size:11px;margin-bottom:4px;">Naïve (1 byte / value)</div>
+            <div style="color:var(--danger);font-weight:700;font-family:'JetBrains Mono',monospace;" id="bp-naive-cost">8 values / 64 bits</div>
+          </div>
+          <div>
+            <div style="color:var(--text-dim);font-size:11px;margin-bottom:4px;">Bit-packed</div>
+            <div style="color:var(--success);font-weight:700;font-family:'JetBrains Mono',monospace;" id="bp-packed-gain">21 values / 64 bits</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Best fit — data type &amp; cardinality</div>
+      <table class="fit-table">
+        <thead><tr><th>Bit width</th><th>Max unique values</th><th>Values / 64-bit word</th><th>Example column</th></tr></thead>
+        <tbody>
+          <tr><td class="name-col">1 bit</td><td class="good">2</td><td class="good">64</td><td>Boolean / flag</td></tr>
+          <tr><td class="name-col">2 bits</td><td class="good">4</td><td class="good">32</td><td>Quarter / segment</td></tr>
+          <tr><td class="name-col">3 bits</td><td class="good">8</td><td class="good">21</td><td>Day of week / HR zone</td></tr>
+          <tr><td class="name-col">8 bits</td><td class="mid">256</td><td class="mid">8</td><td>Country, age bucket</td></tr>
+          <tr><td class="name-col">16 bits</td><td class="bad">65,536</td><td class="bad">4</td><td>Postal codes</td></tr>
+          <tr><td class="name-col">32 bits</td><td class="bad">4.3 billion</td><td class="bad">2</td><td>Unique integer IDs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="key-principle">
+      <div class="kp-title">Design Principle</div>
+      Bit Packing is the only compression stage completely automatic — the data modeler has no direct control over it.
+      But its benefit is maximized indirectly: every reduction in cardinality (via VE → DE) <strong>reduces the bit width,
+      which increases the values-per-word ratio</strong>, which means more data fits in the CPU L1/L2 cache during a query scan.
+      A column compressed to 3 bits allows VertiPaq to scan 21× more values per memory read than a column at 32 bits.
+      This is the reason low-cardinality columns not only use less storage — they also <strong>run faster at query time</strong>.
+    </div>
+  </div>
+
+  <!-- ═══════════════ SIMULATOR TAB ═══════════════ -->
+  <div class="tab-panel" id="tab-sim">
+    <div class="sim-header">
+      <h2>⚡ Live Memory Simulator</h2>
+      <p>Configure your column's properties and see estimated memory usage before and after each compression stage.</p>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:8px;">Quick scenarios:</div>
+      <div class="preset-row">
+        <button class="preset-btn" data-preset="zone">HR Zone column</button>
+        <button class="preset-btn" data-preset="date">Date column (daily)</button>
+        <button class="preset-btn" data-preset="uid">Unique ID column</button>
+        <button class="preset-btn" data-preset="bool">Boolean flag</button>
+        <button class="preset-btn" data-preset="country">Country name</button>
+        <button class="preset-btn" data-preset="heartrate">Avg Heart Rate</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Column configuration</div>
+      <div class="sim-grid">
+        <div class="input-group">
+          <label>Total rows <span id="rows-display">1,000,000</span></label>
+          <input type="range" id="sim-rows" min="1000" max="10000000" step="1000" value="1000000">
+        </div>
+        <div class="input-group">
+          <label>Unique values (cardinality) <span id="card-display">5</span></label>
+          <input type="range" id="sim-cardinality" min="2" max="100000" step="1" value="5">
+        </div>
+        <div class="input-group">
+          <label>Data type</label>
+          <select id="sim-dtype">
+            <option value="string">String / Text (avg 8 bytes/value)</option>
+            <option value="string16">String / Long Text (avg 16 bytes/value)</option>
+            <option value="int32">Integer 32-bit (4 bytes/value)</option>
+            <option value="int64">Integer 64-bit (8 bytes/value)</option>
+            <option value="float">Float / Decimal (8 bytes/value)</option>
+            <option value="bool">Boolean (1 byte/value)</option>
+            <option value="date">Date (8 bytes/value)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Sort clustering</label>
+          <select id="sim-sort">
+            <option value="high">High — data naturally sorted / clustered</option>
+            <option value="medium" selected>Medium — partially sorted</option>
+            <option value="low">Low — random / unsorted</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Memory — stage by stage</div>
+
+      <div style="margin-bottom:8px; font-size:12px; color:var(--text-secondary);">Memory bars (relative to raw uncompressed size):</div>
+
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px;">
+          <span>📦 Raw (uncompressed)</span><span id="bar-raw-label" class="saving-pct" style="color:var(--danger)">—</span>
+        </div>
+        <div class="memory-bar-track"><div class="memory-bar-fill" id="bar-raw" style="width:100%;background:linear-gradient(90deg,#f85149,#ff6b6b)"></div></div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px;">
+          <span style="color:var(--ve-color)">① After Value Encoding</span><span id="bar-ve-label" class="saving-pct color-ve">—</span>
+        </div>
+        <div class="memory-bar-track"><div class="memory-bar-fill" id="bar-ve" style="background:var(--ve-color)"></div></div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px;">
+          <span style="color:var(--rle-color)">② After Run-Length Encoding</span><span id="bar-rle-label" class="saving-pct color-rle">—</span>
+        </div>
+        <div class="memory-bar-track"><div class="memory-bar-fill" id="bar-rle" style="background:var(--rle-color)"></div></div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px;">
+          <span style="color:var(--de-color)">③ After Dictionary + Bit Packing</span><span id="bar-final-label" class="saving-pct color-de">—</span>
+        </div>
+        <div class="memory-bar-track"><div class="memory-bar-fill" id="bar-final" style="background:var(--de-color)"></div></div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card card-ve">
+        <div class="rc-label">Raw uncompressed</div>
+        <div class="rc-value" style="color:var(--danger)" id="res-raw">—</div>
+        <div class="rc-sub" id="res-raw-sub">—</div>
+      </div>
+      <div class="result-card card-de">
+        <div class="rc-label">Final compressed</div>
+        <div class="rc-value color-de" id="res-final">—</div>
+        <div class="rc-sub" id="res-final-sub">—</div>
+      </div>
+      <div class="result-card card-rle">
+        <div class="rc-label">Total memory saved</div>
+        <div class="rc-value color-rle" id="res-saved">—</div>
+        <div class="rc-sub" id="res-saved-sub">—</div>
+      </div>
+      <div class="result-card card-bp">
+        <div class="rc-label">Compression ratio</div>
+        <div class="rc-value color-bp" id="res-ratio">—</div>
+        <div class="rc-sub">X times smaller</div>
+      </div>
+    </div>
+
+    <div class="summary-box">
+      <h3>📊 Stage breakdown</h3>
+      <div class="summary-line"><span class="s-label">① Value Encoding saving</span><span class="s-val color-ve" id="sum-ve">—</span></div>
+      <div class="summary-line"><span class="s-label">② Run-Length Encoding saving</span><span class="s-val color-rle" id="sum-rle">—</span></div>
+      <div class="summary-line"><span class="s-label">③ Dictionary + Bit Packing saving</span><span class="s-val color-de" id="sum-de">—</span></div>
+      <div class="summary-line" style="padding-top:14px;margin-top:6px;border-top:1px solid rgba(240,192,64,0.15);">
+        <span class="s-label" style="color:var(--text-primary);font-weight:600;">Total saving vs raw</span>
+        <span class="s-val color-gold" id="sum-total">—</span>
+      </div>
+      <div class="insight-box" id="sim-insight">Configure the column above to see compression insights.</div>
+    </div>
+
+    <div class="comparison-section">
+      <div class="comp-title">All techniques at current configuration</div>
+      <div class="comp-sub">Which stage contributes most to your column's compression?</div>
+      <div class="comp-row comp-head">
+        <div>Technique</div><div>Saving contribution</div><div>Pct</div><div>Key lever</div>
+      </div>
+      <div class="comp-row" id="comp-ve">
+        <div class="comp-name color-ve">VE</div>
+        <div class="comp-bar-track"><div class="comp-bar-fill" style="background:var(--ve-color)" id="comp-ve-bar"></div></div>
+        <div class="comp-pct color-ve" id="comp-ve-pct">—</div>
+        <div class="comp-savings">Low cardinality</div>
+      </div>
+      <div class="comp-row" id="comp-rle">
+        <div class="comp-name color-rle">RLE</div>
+        <div class="comp-bar-track"><div class="comp-bar-fill" style="background:var(--rle-color)" id="comp-rle-bar"></div></div>
+        <div class="comp-pct color-rle" id="comp-rle-pct">—</div>
+        <div class="comp-savings">Sort clustering</div>
+      </div>
+      <div class="comp-row" id="comp-de">
+        <div class="comp-name color-de">DE + BP</div>
+        <div class="comp-bar-track"><div class="comp-bar-fill" style="background:var(--de-color)" id="comp-de-bar"></div></div>
+        <div class="comp-pct color-de" id="comp-de-pct">—</div>
+        <div class="comp-savings">Bit width</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ══════════════ NAVIGATION ══════════════
+document.querySelectorAll('.nav-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ══════════════ RLE DEMO ══════════════
+const rleData = [2,2,0,2,1,0,2,2,1,0,2,2,2,0,1,2,0,2,2,1];
+const rleColors = { 0:'token-hiit', 1:'token-run', 2:'token-walk' };
+const rleLabels = { 0:'HIIT', 1:'Run', 2:'Walk' };
+const rleHex = { 0:'rgba(248,81,73,0.2)', 1:'rgba(63,185,80,0.2)', 2:'rgba(88,166,255,0.2)' };
+const rleBorder = { 0:'rgba(248,81,73,0.4)', 1:'rgba(63,185,80,0.4)', 2:'rgba(88,166,255,0.4)' };
+const rleText = { 0:'#f85149', 1:'#3fb950', 2:'#58a6ff' };
+
+function buildUnsorted() {
+  const c = document.getElementById('rle-unsorted');
+  c.innerHTML = '';
+  rleData.forEach(v => {
+    const s = document.createElement('span');
+    s.className = 'token ' + rleColors[v];
+    s.textContent = v;
+    c.appendChild(s);
+  });
+}
+
+function buildSortedRLE() {
+  const sorted = [...rleData].sort();
+  const runs = [];
+  let i = 0;
+  while (i < sorted.length) {
+    let j = i;
+    while (j < sorted.length && sorted[j] === sorted[i]) j++;
+    runs.push({ val: sorted[i], count: j - i });
+    i = j;
+  }
+  const c = document.getElementById('rle-sorted');
+  c.innerHTML = '';
+  runs.forEach(r => {
+    const block = document.createElement('div');
+    block.className = 'rle-block';
+    const cell = document.createElement('div');
+    cell.className = 'rle-cell';
+    cell.style.background = rleHex[r.val];
+    cell.style.border = '1px solid ' + rleBorder[r.val];
+    cell.style.color = rleText[r.val];
+    cell.style.width = Math.max(28, r.count * 8) + 'px';
+    cell.textContent = rleLabels[r.val] + ' ×' + r.count;
+    const cnt = document.createElement('div');
+    cnt.className = 'rle-count';
+    cnt.textContent = '(' + r.val + ', ×' + r.count + ')';
+    block.appendChild(cell);
+    block.appendChild(cnt);
+    c.appendChild(block);
+  });
+}
+
+buildUnsorted();
+document.getElementById('rle-sort-btn').addEventListener('click', function() {
+  buildSortedRLE();
+  document.getElementById('rle-result').style.display = 'block';
+  this.textContent = '✓ Sorted + RLE Applied';
+  this.style.opacity = '0.6';
+  this.disabled = true;
+});
+
+// ══════════════ DICTIONARY ENCODING CALC ══════════════
+function updateDE() {
+  const card = parseInt(document.getElementById('de-cardinality').value);
+  document.getElementById('de-card-display').textContent = card.toLocaleString();
+  const bits = Math.max(1, Math.ceil(Math.log2(card)));
+  const naiveBytes = 4;
+  const naiveBits = naiveBytes * 8;
+  const saving = (1 - bits / naiveBits) * 100;
+  document.getElementById('de-bits').textContent = bits;
+  document.getElementById('de-vs-naive').textContent = naiveBytes + ' bytes (' + naiveBits + ' bits)';
+  document.getElementById('de-saving').textContent = saving.toFixed(1) + '%';
+
+  const vis = document.getElementById('de-dict-vis');
+  const show = Math.min(card, 6);
+  let html = '<div class="dict-table"><span class="dict-head">Index</span><span class="dict-head">Value</span><span class="dict-head">Bits used</span>';
+  const exVals = ['Walk','HIIT','Run','Yoga','Swim','Cycle'];
+  for (let i = 0; i < show; i++) {
+    const lbl = i < exVals.length ? exVals[i] : 'Value_' + i;
+    html += `<span class="dict-key">${i}</span><span class="dict-val">${lbl}</span><span class="dict-bits">${bits} bits</span>`;
+  }
+  if (card > 6) html += `<span class="dict-key" style="color:var(--text-dim)">…</span><span class="dict-val" style="color:var(--text-dim)">…</span><span class="dict-bits" style="color:var(--text-dim)">${bits} bits</span>`;
+  html += '</div>';
+  vis.innerHTML = html;
+}
+document.getElementById('de-cardinality').addEventListener('input', updateDE);
+updateDE();
+
+// ══════════════ BIT PACKING VIS ══════════════
+function buildBPWord(bitsPerVal) {
+  const word = document.getElementById('bp-word-vis');
+  word.innerHTML = '';
+  const totalBits = 64;
+  const valsPerWord = Math.floor(totalBits / bitsPerVal);
+  const paddingBits = totalBits - valsPerWord * bitsPerVal;
+  const sampleVals = [5, 3, 7, 2, 6, 1, 4, 5, 3, 7, 2, 6, 1, 4, 5, 3, 7, 2, 6, 1, 5];
+
+  for (let v = 0; v < valsPerWord; v++) {
+    const grp = document.createElement('div');
+    grp.className = 'bit-group';
+    const val = sampleVals[v % sampleVals.length];
+    const binStr = val.toString(2).padStart(bitsPerVal, '0');
+    for (let b = 0; b < bitsPerVal; b++) {
+      const bc = document.createElement('div');
+      bc.className = 'bit-cell ' + (binStr[b] === '1' ? 'bit-on' : 'bit-off');
+      bc.textContent = binStr[b];
+      grp.appendChild(bc);
+    }
+    word.appendChild(grp);
+  }
+  if (paddingBits > 0) {
+    const grp = document.createElement('div');
+    grp.className = 'bit-group';
+    grp.style.opacity = '0.3';
+    for (let b = 0; b < paddingBits; b++) {
+      const bc = document.createElement('div');
+      bc.className = 'bit-cell bit-pad';
+      bc.textContent = '·';
+      grp.appendChild(bc);
+    }
+    word.appendChild(grp);
+  }
+}
+
+function updateBP() {
+  const bits = parseInt(document.getElementById('bp-bits-slider').value);
+  document.getElementById('bp-bits-display').textContent = bits;
+  const valsPerWord = Math.floor(64 / bits);
+  const padding = 64 - valsPerWord * bits;
+  const efficiency = (valsPerWord * bits / 64 * 100).toFixed(1);
+  document.getElementById('bp-vals-per-word').textContent = valsPerWord;
+  document.getElementById('bp-padding').textContent = padding;
+  document.getElementById('bp-efficiency').textContent = efficiency + '%';
+  document.getElementById('bp-naive-cost').textContent = '8 values / 64 bits';
+  document.getElementById('bp-packed-gain').textContent = valsPerWord + ' values / 64 bits';
+  buildBPWord(bits);
+}
+document.getElementById('bp-bits-slider').addEventListener('input', updateBP);
+updateBP();
+
+// ══════════════ SIMULATOR ══════════════
+const presets = {
+  zone:      { rows: 500000, card: 5,      dtype: 'string', sort: 'high' },
+  date:      { rows: 730,    card: 730,    dtype: 'date',   sort: 'high' },
+  uid:       { rows: 1000000, card: 1000000, dtype: 'int64', sort: 'low' },
+  bool:      { rows: 2000000, card: 2,     dtype: 'bool',  sort: 'medium' },
+  country:   { rows: 500000, card: 195,    dtype: 'string', sort: 'medium' },
+  heartrate: { rows: 500000, card: 8000,   dtype: 'float',  sort: 'low' }
+};
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const p = presets[this.dataset.preset];
+    document.getElementById('sim-rows').value = p.rows;
+    document.getElementById('sim-cardinality').value = p.card;
+    document.getElementById('sim-dtype').value = p.dtype;
+    document.getElementById('sim-sort').value = p.sort;
+    updateSim();
+  });
+});
+
+function bytesStr(bytes) {
+  if (bytes < 1024) return bytes.toFixed(0) + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  if (bytes < 1024*1024*1024) return (bytes/1024/1024).toFixed(2) + ' MB';
+  return (bytes/1024/1024/1024).toFixed(2) + ' GB';
+}
+
+function dtypeBytes(dtype) {
+  return { string:8, string16:16, int32:4, int64:8, float:8, bool:1, date:8 }[dtype] || 4;
+}
+
+function updateSim() {
+  const rows = parseInt(document.getElementById('sim-rows').value);
+  const card = parseInt(document.getElementById('sim-cardinality').value);
+  const dtype = document.getElementById('sim-dtype').value;
+  const sort = document.getElementById('sim-sort').value;
+
+  document.getElementById('rows-display').textContent = rows.toLocaleString();
+  document.getElementById('card-display').textContent = card.toLocaleString();
+
+  const bytesPerVal = dtypeBytes(dtype);
+  const rawBytes = rows * bytesPerVal;
+
+  // VE: dictionary overhead + index bytes (4 bytes/index raw estimate)
+  const dictBytes = card * bytesPerVal;
+  const indexBytesPerRow = 4; // pre-DE, one int32 per row
+  const veBytes = dictBytes + (rows * indexBytesPerRow);
+
+  // RLE factor based on sort and cardinality
+  const sortFactor = { high: 0.08, medium: 0.20, low: 0.55 }[sort];
+  const cardFactor = Math.min(1, card / rows);
+  const rleFactor = sortFactor + (cardFactor * 0.25);
+  const rleBytes = veBytes * rleFactor;
+
+  // DE + BP: min bits per index
+  const bits = Math.max(1, Math.ceil(Math.log2(Math.max(2, card))));
+  const bitsPerRow = bits;
+  const finalDataBytes = Math.ceil((rows * bitsPerRow) / 8);
+  const finalBytes = dictBytes + finalDataBytes;
+
+  // Savings
+  const vePct = ((1 - veBytes / rawBytes) * 100);
+  const rlePct = ((1 - rleBytes / rawBytes) * 100);
+  const finalPct = ((1 - finalBytes / rawBytes) * 100);
+  const totalSaved = rawBytes - finalBytes;
+  const ratio = rawBytes / Math.max(finalBytes, 1);
+
+  // Stage-specific contribution
+  const veSaving = rawBytes - veBytes;
+  const rleSaving = veBytes - rleBytes;
+  const deSaving = rleBytes - finalBytes;
+  const totalS = veSaving + rleSaving + deSaving;
+
+  // Update labels
+  document.getElementById('bar-raw-label').textContent = bytesStr(rawBytes);
+  document.getElementById('bar-ve-label').textContent = bytesStr(veBytes) + ' (' + Math.max(0,vePct).toFixed(1) + '% saved)';
+  document.getElementById('bar-rle-label').textContent = bytesStr(rleBytes) + ' (' + Math.max(0,rlePct).toFixed(1) + '% saved)';
+  document.getElementById('bar-final-label').textContent = bytesStr(finalBytes) + ' (' + Math.max(0,finalPct).toFixed(1) + '% saved)';
+
+  // Bars (relative to raw)
+  document.getElementById('bar-raw').style.width = '100%';
+  document.getElementById('bar-raw').textContent = bytesStr(rawBytes);
+  const vePct_bar = Math.min(100, Math.max(2, (veBytes/rawBytes)*100));
+  document.getElementById('bar-ve').style.width = vePct_bar + '%';
+  document.getElementById('bar-ve').textContent = vePct_bar < 15 ? '' : bytesStr(veBytes);
+  const rlePct_bar = Math.min(100, Math.max(2, (rleBytes/rawBytes)*100));
+  document.getElementById('bar-rle').style.width = rlePct_bar + '%';
+  document.getElementById('bar-rle').textContent = rlePct_bar < 15 ? '' : bytesStr(rleBytes);
+  const finalPct_bar = Math.min(100, Math.max(2, (finalBytes/rawBytes)*100));
+  document.getElementById('bar-final').style.width = finalPct_bar + '%';
+  document.getElementById('bar-final').textContent = finalPct_bar < 12 ? '' : bytesStr(finalBytes);
+
+  // Result cards
+  document.getElementById('res-raw').textContent = bytesStr(rawBytes);
+  document.getElementById('res-raw-sub').textContent = rows.toLocaleString() + ' rows × ' + bytesPerVal + ' bytes';
+  document.getElementById('res-final').textContent = bytesStr(finalBytes);
+  document.getElementById('res-final-sub').textContent = bits + ' bits/index + ' + bytesStr(dictBytes) + ' dict';
+  document.getElementById('res-saved').textContent = bytesStr(Math.max(0,totalSaved));
+  document.getElementById('res-saved-sub').textContent = Math.max(0,finalPct).toFixed(1) + '% reduction';
+  document.getElementById('res-ratio').textContent = ratio.toFixed(1) + 'x';
+
+  // Summary
+  const veStage = Math.max(0, rawBytes - veBytes);
+  const rleStage = Math.max(0, veBytes - rleBytes);
+  const deStage = Math.max(0, rleBytes - finalBytes);
+  document.getElementById('sum-ve').textContent = bytesStr(veStage) + ' (-' + Math.max(0, (1-veBytes/rawBytes)*100).toFixed(1) + '%)';
+  document.getElementById('sum-rle').textContent = bytesStr(rleStage) + ' (-' + Math.max(0, (1-rleBytes/veBytes)*100).toFixed(1) + '%)';
+  document.getElementById('sum-de').textContent = bytesStr(deStage) + ' (-' + Math.max(0, (1-finalBytes/rleBytes)*100).toFixed(1) + '%)';
+  document.getElementById('sum-total').textContent = bytesStr(Math.max(0,totalSaved)) + ' (' + Math.max(0,finalPct).toFixed(1) + '% saved)';
+
+  // Comparison bars (relative to total saved)
+  const maxS = Math.max(1, totalS);
+  const veShare = Math.max(0, veSaving/maxS*100);
+  const rleShare = Math.max(0, rleSaving/maxS*100);
+  const deShare = Math.max(0, deSaving/maxS*100);
+  document.getElementById('comp-ve-bar').style.width = veShare + '%';
+  document.getElementById('comp-rle-bar').style.width = rleShare + '%';
+  document.getElementById('comp-de-bar').style.width = deShare + '%';
+  document.getElementById('comp-ve-pct').textContent = veShare.toFixed(0) + '%';
+  document.getElementById('comp-rle-pct').textContent = rleShare.toFixed(0) + '%';
+  document.getElementById('comp-de-pct').textContent = deShare.toFixed(0) + '%';
+
+  // Insight text
+  let insight = '';
+  if (card <= 5) {
+    insight = `<strong>Excellent compression candidate.</strong> With only ${card} unique values across ${rows.toLocaleString()} rows, VertiPaq achieves near-maximum compression. This column type (like <em>hr_zone</em> or <em>activity_type</em>) is a star schema foreign key in practice — each row stores just ${bits} bit${bits>1?'s':''} instead of ${bytesPerVal*8} bits. RLE also dominates because ${sort} clustering creates very long value runs.`;
+  } else if (card <= 365) {
+    insight = `<strong>Good compression candidate.</strong> ${card} unique values needs ${bits} bits per index. Dictionary overhead is modest (${bytesStr(dictBytes)}). Reducing cardinality further — e.g., by rounding dates to week or month — would cut bits per row from ${bits} to ${Math.ceil(Math.log2(Math.ceil(card/7)))} and meaningfully shrink the column.`;
+  } else if (card <= 10000) {
+    insight = `<strong>Moderate compression.</strong> ${card.toLocaleString()} unique values requires ${bits} bits per index. VE and BP still help significantly, but RLE will provide limited benefit due to low clustering of ${sort}-sorted data. Consider whether cardinality can be reduced — e.g., bucketing continuous measures into 10–20 bands could drop bits per row from ${bits} to ${Math.ceil(Math.log2(20))}.`;
+  } else {
+    insight = `<strong>Compression-resistant column.</strong> With ${card.toLocaleString()} unique values (approaching one per row), VertiPaq has little to work with. VE's dictionary is large (${bytesStr(dictBytes)}), RLE finds almost no runs, and ${bits} bits per index still means high per-row cost. This pattern (unique IDs, high-precision decimals) should stay in Fact tables as measures — never exposed as a dimension slicer attribute.`;
+  }
+  document.getElementById('sim-insight').innerHTML = insight;
+}
+
+['sim-rows','sim-cardinality'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateSim);
+});
+['sim-dtype','sim-sort'].forEach(id => {
+  document.getElementById(id).addEventListener('change', updateSim);
+});
+updateSim();
+</script>
+</body>
+</html>
